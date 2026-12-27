@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "player_animation_library",
+  "version": "${version}",
+  "name": "Player Animation Library Legacy - Unofficial Backport",
+  "description": "Unofficial Java 17 backport of Player Animation Library for Fabric 1.19.2, maintained by Vorian.",
+  "authors": [
+    "Zigy",
+    "dima_dencep"
+  ],
+  "license": "MIT",
+  "icon": "icon.png",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.19.2",
+    "java": ">=17",
+    "fabric-api": "*"
+  },
+  "contributors": [
+    "Vorian (unofficial backport maintainer)"
+  ],
+  "mixins": [
+    "pal.legacy.mixins.json"
+  ],
+  "entrypoints": {
+    "client": [
+      "com.zigythebird.playeranim.PlayerAnimLibMod"
+    ]
+  },
+  "contact": {
+    "sources": "https://github.com/GabrieleEpif/Emotecraft-Legacy"
+  }
+}

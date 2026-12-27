@@ -1,0 +1,10 @@
+{
+  "config_version": 4,
+  "loadbuiltin": false,
+  "quark": false,
+  "validate": false,
+  "validationThreshold": 8.0,
+  "emotesFolderOnLogicalServer": false,
+  "emotesDirectory": "emotes",
+  "restrictToServerEmotes": true
+}

@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.emotecraft binary
+*.nbs binary
+
+# Keep the resource bytes shipped in the tested Windows builds reproducible
+# in source archives and in fresh checkouts on any platform.
+emotecraft/LICENSE_NoteBlockLib text eol=crlf
+emotecraft/src/main/resources/META-INF/services/io.github.kosmx.emotes.server.serializer.type.IReader text eol=crlf
+emotecraft/src/main/resources/assets/emotecraft/emotes/*.json text eol=crlf
+emotecraft/src/main/resources/assets/emotecraft/lang/*.json text eol=crlf
+emotecraft/src/main/resources/assets/emotecraft/lang/en_US.json text eol=lf
+emotecraft/src/main/resources/assets/emotecraft/lang/it_IT.json text eol=lf

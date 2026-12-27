@@ -1,0 +1,105 @@
+plugins {
+    id 'fabric-loom' version '1.6.12' apply false
+    id 'base'
+}
+
+def upstream = [pal: '1.1.13', bend: '2.0.1', emotecraft: '3.2.0-b.build.176']
+def archives = [pal: 'player-animation-library', bend: 'bendable-cuboids', emotecraft: 'emotecraft']
+// Compile against the standalone public API only. The optional mod's own mixins
+// target a newer Loom and must never enter our dev classpath or shipped jars.
+repositories {
+    maven { url = 'https://api.modrinth.com/maven'; content { includeModule 'maven.modrinth', '3dskinlayers' } }
+}
+configurations { skinLayersApi }
+dependencies { skinLayersApi 'maven.modrinth:3dskinlayers:WnlVQFG7' }
+def skinApi = file('.gradle/skinlayers-api-WnlVQFG7.jar')
+if (!skinApi.exists()) {
+    def source = configurations.skinLayersApi.singleFile
+    def expected = 'cdbcd5bf51efd8574226700243257e508e548df4ee8a2e08a91bf72a6e475c23'
+    if (java.security.MessageDigest.getInstance('SHA-256').digest(source.bytes).encodeHex().toString() != expected) {
+        throw new GradleException('Unexpected 3D Skin Layers API artifact')
+    }
+    skinApi.parentFile.mkdirs()
+    def tmp = new File(skinApi.parentFile, "skinlayers-api-${UUID.randomUUID()}.jar")
+    try {
+        ant.jar(destfile: tmp) {
+            zipfileset(src: source, includes: 'dev/tr7zw/skinlayers/api/**')
+            manifest { attribute(name: 'Fabric-Loom-Remap', value: 'true') }
+        }
+        java.nio.file.Files.move(tmp.toPath(), skinApi.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        tmp.delete()
+    }
+}
+
+subprojects {
+    apply plugin: 'fabric-loom'
+    group = rootProject.maven_group
+    version = "${upstream[name]}-legacy.${legacy_revision}+mc${minecraft_version}"
+    base.archivesName = archives[name] + '-legacy'
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.kosmx.dev/'; content { includeGroup 'dev.kosmx.player-anim' } }
+        maven { url = 'https://maven.terraformersmc.com/releases/'; content { includeGroup 'com.terraformersmc' } }
+    }
+    dependencies {
+        minecraft "com.mojang:minecraft:${minecraft_version}"
+        mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
+        modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+        compileOnly 'org.jetbrains:annotations:26.0.2'
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+    }
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(17)
+        withSourcesJar()
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 17
+        options.compilerArgs += ['-Xmaxerrs', '300']
+    }
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+    processResources {
+        filesMatching('assets/emotecraft/lang/*.json') { name = name.toLowerCase(Locale.ROOT) }
+        inputs.property 'version', project.version
+        filesMatching('fabric.mod.json') { expand(version: project.version) }
+    }
+    jar {
+        from(projectDir) { include 'LICENSE*', 'GeckoLib.txt', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md' }
+        from(rootDir) { include 'BACKPORT.md' }
+    }
+    test { useJUnitPlatform() }
+}
+project(':pal') {
+    dependencies {
+        compileOnly 'com.google.j2objc:j2objc-annotations:3.1'
+        include api('org.joml:joml:1.10.8')
+        testImplementation 'dev.kosmx.player-anim:anim-core:0.4.0'
+    }
+}
+project(':bend') {
+    dependencies {
+        modCompileOnly files(skinApi)
+        compileOnly project(':pal')
+        testImplementation 'org.joml:joml:1.10.8'
+    }
+}
+project(':emotecraft') {
+    repositories {
+        maven { url = 'https://api.modrinth.com/maven'; content { includeModule 'maven.modrinth', 'searchables' } }
+    }
+    dependencies {
+        modCompileOnly('maven.modrinth:searchables:YtzPnOQv') { transitive = false }
+        runtimeOnly project(path: ':bend', configuration: 'namedElements')
+        implementation project(path: ':pal', configuration: 'namedElements')
+        runtimeOnly 'org.joml:joml:1.10.8'
+        include implementation('net.raphimc:NoteBlockLib:3.4.0')
+        modCompileOnly('me.lucko:fabric-permissions-api:0.3.1') { transitive = false }
+        modCompileOnly('com.terraformersmc:modmenu:4.2.0-beta.2') { transitive = false }
+    }
+}

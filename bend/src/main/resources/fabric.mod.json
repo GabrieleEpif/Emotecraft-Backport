@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "bendable_cuboids",
+  "version": "${version}",
+  "name": "Bendable Cuboids Legacy - Unofficial Backport",
+  "description": "Unofficial Java 17 backport of Bendable Cuboids for Fabric 1.19.2, maintained by Vorian.",
+  "icon": "assets/bendable_cuboids/icon.png",
+  "authors": [
+    "KosmX",
+    "Zigy"
+  ],
+  "contributors": [
+    "Vorian (unofficial backport maintainer)"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.19.2",
+    "java": ">=17",
+    "fabric-api": "*",
+    "player_animation_library": ">=1.1.13-legacy.1"
+  },
+  "mixins": [
+    "bend.legacy.mixins.json"
+  ],
+  "entrypoints": {
+    "client": [
+      "com.zigythebird.bendable_cuboids.BendableCuboidsMod"
+    ]
+  },
+  "contact": {
+    "sources": "https://github.com/GabrieleEpif/Emotecraft-Legacy"
+  }
+}

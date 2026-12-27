@@ -1,0 +1,62 @@
+// Modified for Minecraft 1.19.2 Fabric by Vorian, 2026-12-22.
+/*
+ * MIT License
+ *
+ * Copyright (c) 2024 GeckoLib
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package com.zigythebird.playeranim.animation.keyframe.event.builtin;
+
+import com.zigythebird.playeranim.animation.PlayerAnimationController;
+
+import com.zigythebird.playeranimcore.animation.AnimationController;
+import com.zigythebird.playeranimcore.animation.AnimationData;
+import com.zigythebird.playeranimcore.animation.keyframe.event.CustomKeyFrameEvents;
+import com.zigythebird.playeranimcore.animation.keyframe.event.data.SoundKeyframeData;
+import com.zigythebird.playeranimcore.event.EventResult;
+
+
+import net.minecraft.util.Identifier;
+
+
+import net.minecraft.entity.player.PlayerEntity;
+
+import java.util.Optional;
+
+/**
+ * Built-in helper for a {@link CustomKeyFrameEvents.CustomKeyFrameHandler CustomKeyFrameHandler} that automatically plays the sound defined in the keyframe data
+ */
+public class AutoPlayingSoundKeyframeHandler implements CustomKeyFrameEvents.CustomKeyFrameHandler<SoundKeyframeData> {
+    @Override
+    public EventResult handle(float animationTick, AnimationController controller, SoundKeyframeData keyFrameData, AnimationData animationData) {
+        PlayerEntity avatar = controller instanceof PlayerAnimationController player ? player.getAvatar() : null;
+        if (avatar == null) return EventResult.PASS;
+
+        Identifier rl = Identifier.tryParse(keyFrameData.getIdentifier());
+        if (rl == null) return EventResult.PASS;
+
+        var sound = net.minecraft.util.registry.Registry.SOUND_EVENT.getOrEmpty(rl);
+        if (sound.isEmpty()) return EventResult.PASS;
+        avatar.world.playSound(avatar.getX(), avatar.getY(), avatar.getZ(), sound.get(), net.minecraft.sound.SoundCategory.PLAYERS,
+                keyFrameData.getVolume(), keyFrameData.getPitch(), false);
+        return EventResult.SUCCESS;
+    }
+}

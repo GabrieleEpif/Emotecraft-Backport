@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.zigythebird.bendable_cuboids.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "TextureSize",
+    "LayerDefinitionMixin",
+    "PartDefinitionMixin",
+    "CubeDefinitionMixin",
+    "PlayerModelMixin",
+    "CuboidMixin",
+    "PartMixin",
+    "SkinBoxMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
