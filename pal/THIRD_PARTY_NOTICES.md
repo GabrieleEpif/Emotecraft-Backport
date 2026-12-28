@@ -1,4 +1,4 @@
-# Player Animation Library Legacy • Credits and redistribution
+# Player Animation Library Backport • Credits and redistribution
 
 [Player Animation Library 1.1.13](https://github.com/PlayerAnimationLibrary/PlayerAnimationLibrary/tree/a29494e029aa7801320728a79ec08d3f65e8c191) by Zigy and dima_dencep and [contributors](https://github.com/PlayerAnimationLibrary/PlayerAnimationLibrary/graphs/contributors). MIT, Copyright (c) 2025 ZigyTheBird. See LICENSE. The two Mod Menu descriptions and the [embedded icon](https://github.com/PlayerAnimationLibrary/PlayerAnimationLibrary/commit/38e4c71f) are upstream project resources. No separate license exception was identified. No trademark rights are claimed.
 

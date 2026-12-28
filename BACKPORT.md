@@ -1,4 +1,4 @@
-# Emotecraft Legacy - Unofficial Backport
+# Emotecraft Backport
 
 Source review on 2026-12-22, checked again on 2026-12-27. Official upstream repositories and immutable revisions follow. A dash means no upstream tag points at that commit.
 

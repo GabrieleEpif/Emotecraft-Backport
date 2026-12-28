@@ -1,6 +1,6 @@
 # Rebuilding the public artwork
 
-The artwork for the unofficial backport consists of an Emotecraft Legacy mark, eleven action icons and three distinct project avatars. All geometry is in [Marks.java](Marks.java). It uses Java2D shapes, gradients and paths without any input pictures, game models, fonts or skins. The listing avatars are symbols, not screenshots. The drawing code was written with AI assistance. Vorian makes the project's original artwork contributions available under the [MIT license](LICENSE) to the extent rights apply. This grants no rights over the upstream names or third-party marks.
+The artwork for the unofficial backport consists of an Emotecraft Backport mark, eleven action icons and three distinct project avatars. All geometry is in [Marks.java](Marks.java). It uses Java2D shapes, gradients and paths without any input pictures, game models, fonts or skins. The listing avatars are symbols, not screenshots. The drawing code was written with AI assistance. Vorian makes the project's original artwork contributions available under the [MIT license](LICENSE) to the extent rights apply. This grants no rights over the upstream names or third-party marks.
 
 From the repository root, use a JDK 17. The release PNGs are checked in and the normal build does not regenerate them.
 

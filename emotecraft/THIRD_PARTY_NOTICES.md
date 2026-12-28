@@ -1,4 +1,4 @@
-# Emotecraft Legacy • Credits and redistribution
+# Emotecraft Backport • Credits and redistribution
 
 [Emotecraft 3.2.0 build 176](https://github.com/KosmX/emotes/tree/7c590e20f293014770baa6d4ec40c88bea69d2b8) by KosmX and dima_dencep. The original Fabric credits name Kale Ko, ZigyTheBird and BoBkiNN as contributors. Thanks also to the [contributors and translators](https://github.com/KosmX/emotes/graphs/contributors). Upstream copyright and authorship remain with the respective rights holders. This is Vorian's unofficial modification for Minecraft 1.19.2 Fabric and Java 17, made on 22–27 December 2026. No upstream endorsement is implied. See CHANGELOG.md and BACKPORT.md for changes.
 
@@ -15,7 +15,7 @@ Early MIT material retains Copyright (c) 2020 KosmX and LICENSE-KosmX-2020.txt. 
 * 3APA3EH — Club Penguin Dance and Twerk.
 * KosmX — clap, crying, here, palm, point and waving.
 
-The [animation files](https://github.com/KosmX/emotes/tree/7c590e20f293014770baa6d4ec40c88bea69d2b8/emotesAssets/src/main/resources/assets/emotecraft/emotes) retain their authors and data. Upstream resources also include the folder textures and translations. English and Italian text includes backport changes. The Emotecraft Legacy mark and eleven emote icons are independent replacements. See LICENSE-Artwork.txt and `artwork/Marks.java` in the source package. Attribution to an animation creator covers the animation, not these replacement images. No trademark license or rights in other users' emotes are claimed.
+The [animation files](https://github.com/KosmX/emotes/tree/7c590e20f293014770baa6d4ec40c88bea69d2b8/emotesAssets/src/main/resources/assets/emotecraft/emotes) retain their authors and data. Upstream resources also include the folder textures and translations. English and Italian text includes backport changes. The Emotecraft Backport mark and eleven emote icons are independent replacements. See LICENSE-Artwork.txt and `artwork/Marks.java` in the source package. Attribution to an animation creator covers the animation, not these replacement images. No trademark license or rights in other users' emotes are claimed.
 
 ## Embedded library
 

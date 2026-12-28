@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "player_animation_library",
   "version": "${version}",
-  "name": "Player Animation Library Legacy - Unofficial Backport",
+  "name": "Player Animation Library Backport",
   "description": "Unofficial Java 17 backport of Player Animation Library for Fabric 1.19.2, maintained by Vorian.",
   "authors": [
     "Zigy",

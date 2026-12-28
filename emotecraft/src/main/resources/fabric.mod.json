@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "emotecraft",
   "version": "${version}",
-  "name": "Emotecraft Legacy - Unofficial Backport",
+  "name": "Emotecraft Backport",
   "description": "Unofficial backport of Emotecraft for Minecraft 1.19.2 Fabric, originally developed by KosmX and dima_dencep. Backported and maintained by Vorian.",
   "authors": [
     "KosmX",

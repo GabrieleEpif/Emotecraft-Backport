@@ -1,4 +1,4 @@
-# Emotecraft Legacy
+# Emotecraft Backport
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
@@ -16,9 +16,9 @@ The backport adapts the modern menus, preview rendering, importers, server synch
 
 Use Minecraft Java Edition **1.19.2**, a 64-bit **Java 17** runtime, Fabric Loader 0.16.0 or a compatible later version, and Fabric API for 1.19.2. Close the game or stop the server. Place the appropriate release JARs in `mods`. Remove older copies of the same mod first.
 
-Required on the client and on a supporting dedicated server — Fabric API and Player Animation Library Legacy. For the latter the minimum declared version is 1.1.13-legacy.1. Use the matching Legacy.8 release. Install only one implementation with the `emotecraft` ID.
+Required on the client and on a supporting dedicated server — Fabric API and Player Animation Library Backport. For the latter the minimum declared version is 1.1.13-legacy.1. Use the matching Legacy.8 release. Install only one implementation with the `emotecraft` ID.
 
-Bendable Cuboids Legacy is recommended on clients for articulated limbs. Mod Menu and Searchables offer optional client integrations. Fabric Permissions API v0 is optional for server permissions. NoteBlockLib 3.4.0 is bundled.
+Bendable Cuboids Backport is recommended on clients for articulated limbs. Mod Menu and Searchables offer optional client integrations. Fabric Permissions API v0 is optional for server permissions. NoteBlockLib 3.4.0 is bundled.
 
 Launch once. For personal imports, close the game and set `"allowLocalEmotes": true` in `config/emotecraft.json`. It defaults to false. Server administrators may enable `restrictToServerEmotes` in the server configuration. It also defaults to false. Keep backups when upgrading. Older clients may negotiate a more limited animation format.
 

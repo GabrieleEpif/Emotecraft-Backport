@@ -1,4 +1,4 @@
-# Emotecraft Legacy
+# Emotecraft Backport
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
@@ -6,13 +6,13 @@ Vorian is responsible for this unofficial backport. [Contact the maintainer thro
 
 **An unofficial backport for Minecraft Java Edition 1.19.2 on Fabric, maintained by Vorian.**
 
-Emotecraft Legacy brings the emote library, animated picker and multiplayer playback from the Minecraft 1.21.11 release to Java 17. It keeps the animation engine and the bending renderer in separate mods so that servers can run without client rendering code.
+Emotecraft Backport brings the emote library, animated picker and multiplayer playback from the Minecraft 1.21.11 release to Java 17. It keeps the animation engine and the bending renderer in separate mods so that servers can run without client rendering code.
 
 | Module | Upstream reference | Where to install |
 | --- | --- | --- |
-| [Emotecraft Legacy](emotecraft) | [Emotecraft 3.2.0 build 176](https://github.com/KosmX/emotes/tree/7c590e20f293014770baa6d4ec40c88bea69d2b8) | Client and supporting server |
-| [Player Animation Library Legacy](pal) | [Player Animation Library 1.1.13](https://github.com/PlayerAnimationLibrary/PlayerAnimationLibrary/tree/a29494e029aa7801320728a79ec08d3f65e8c191) | Required by Emotecraft and Bendable Cuboids |
-| [Bendable Cuboids Legacy](bend) | [Bendable Cuboids 2.0.1](https://github.com/PlayerAnimationLibrary/BendableCuboids/tree/b07e0db8b7fbce8f0000a886ebe31d23c553e39e) | Client only, recommended for joint bending |
+| [Emotecraft Backport](emotecraft) | [Emotecraft 3.2.0 build 176](https://github.com/KosmX/emotes/tree/7c590e20f293014770baa6d4ec40c88bea69d2b8) | Client and supporting server |
+| [Player Animation Library Backport](pal) | [Player Animation Library 1.1.13](https://github.com/PlayerAnimationLibrary/PlayerAnimationLibrary/tree/a29494e029aa7801320728a79ec08d3f65e8c191) | Required by Emotecraft and Bendable Cuboids |
+| [Bendable Cuboids Backport](bend) | [Bendable Cuboids 2.0.1](https://github.com/PlayerAnimationLibrary/BendableCuboids/tree/b07e0db8b7fbce8f0000a886ebe31d23c553e39e) | Client only, recommended for joint bending |
 
 The eleven built-in animations keep their original names and credits. The [public icon set](artwork) gives them new pictograms. Each module has its own instructions, change record and notices.
 
@@ -32,6 +32,8 @@ Personal loading is **off by default**. With the game closed, set `"allowLocalEm
 For a curated server library, set `"restrictToServerEmotes": true` on the server. The server uses its own animation data for approved entries. See the [configuration guide and examples](docs/POLICY.md) for directory layout, migration and access policies.
 
 ## Building from source
+
+To reproduce the original Legacy.8 JARs, check out the [`legacy.8` tag](https://github.com/GabrieleEpif/Emotecraft-Legacy/tree/legacy.8) before building. The `main` branch uses the new Backport display names. Mod IDs and archive filenames stay the same.
 
 Use a JDK 17 installation with `JAVA_HOME` set to its root. The included Gradle 8.7 wrapper selects Fabric Loom 1.6.12. The first build needs network access to the repositories listed in [settings.gradle](settings.gradle) and [build.gradle](build.gradle), including Fabric, Maven Central, Modrinth, KosmX and TerraformersMC. A separate Gradle installation is unnecessary.
 

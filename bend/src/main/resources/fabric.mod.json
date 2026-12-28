@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "bendable_cuboids",
   "version": "${version}",
-  "name": "Bendable Cuboids Legacy - Unofficial Backport",
+  "name": "Bendable Cuboids Backport",
   "description": "Unofficial Java 17 backport of Bendable Cuboids for Fabric 1.19.2, maintained by Vorian.",
   "icon": "assets/bendable_cuboids/icon.png",
   "authors": [

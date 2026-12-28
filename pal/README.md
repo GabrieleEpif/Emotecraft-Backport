@@ -1,4 +1,4 @@
-# Player Animation Library Legacy
+# Player Animation Library Backport
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
@@ -6,7 +6,7 @@ Vorian is responsible for this unofficial backport. [Contact the maintainer thro
 
 **Unofficial backport maintained by Vorian.** Based on [Player Animation Library 1.1.13](https://github.com/PlayerAnimationLibrary/PlayerAnimationLibrary/tree/a29494e029aa7801320728a79ec08d3f65e8c191) for Minecraft 1.21.11 by Zigy (ZigyTheBird), dima_dencep and contributors. [Original project on CurseForge](https://www.curseforge.com/minecraft/mc-mods/player-animation-library). This project is independent and claims no affiliation with or endorsement by the original team.
 
-Mods built against this port use its controller, layers, keyframes, modifiers and animation codecs. This library supplies animation support for Emotecraft Legacy. To browse or play emotes, install the separate Emotecraft Legacy mod.
+Mods built against this port use its controller, layers, keyframes, modifiers and animation codecs. This library supplies animation support for Emotecraft Backport. To browse or play emotes, install the separate Emotecraft Backport mod.
 
 ## What changed
 
@@ -18,7 +18,7 @@ Use Minecraft Java Edition **1.19.2**, a 64-bit **Java 17** runtime, Fabric Load
 
 Required on both supported sides — Fabric API. Install on the client and on dedicated servers whose mods require it. Keep only one jar with the `player_animation_library` ID.
 
-Bendable Cuboids Legacy adds optional client joint rendering. Emotecraft Legacy is a separate consumer. JOML 1.10.8 and the MochaFloats interpreter are included.
+Bendable Cuboids Backport adds optional client joint rendering. Emotecraft Backport is a separate consumer. JOML 1.10.8 and the MochaFloats interpreter are included.
 
 Use mods compiled for this Fabric 1.19.2 API. Keep the historical Player Animator library if a different mod requires it. Its mod ID is distinct and this project cannot satisfy that dependency.
 

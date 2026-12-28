@@ -466,7 +466,7 @@ public class EmoteMenu extends Screen {
             if (folder.isEmpty() || favorites || !query.isBlank())
                 drawCenteredText(m,textRenderer,title,split/2,7,0xffffff);
             else drawCenteredText(m,textRenderer,textRenderer.trimToWidth(folder,split-14,true),split/2,7,0xffffff);
-            drawCenteredText(m,textRenderer,"Emotecraft Legacy",cx,7,0x88defa);
+            drawCenteredText(m,textRenderer,"Emotecraft Backport",cx,7,0x88defa);
             if (!quick) drawCenteredText(m,textRenderer,(page+1)+" / 15",cx,24,0xffffff);
         }
         if (!wide) fill(m,left+7,listTop-1,split-4,height-46,0x90000000);

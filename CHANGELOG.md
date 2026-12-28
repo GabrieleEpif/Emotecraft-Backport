@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · 28 December 2026
+
+* Vorian renamed the three mods to Emotecraft Backport, Player Animation Library Backport and Bendable Cuboids Backport. The mod IDs and version strings are unchanged.
+
 ## Legacy.8 · Minecraft 1.19.2 · Fabric · Java 17
 
 Changes by Vorian on 27 December 2026, following Legacy.7.
