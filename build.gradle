@@ -91,7 +91,7 @@ project(':bend') {
 }
 project(':emotecraft') {
     // Separate opt-in artifact for packs already using the 1.0.2 Player Animator API.
-    version = project.version.toString().replace('+mc', '.compat2+mc')
+    version = project.version.toString().replace('+mc', '.compat3-dev+mc')
     base.archivesName = 'emotecraft-backport'
     dependencies {
         compileOnly 'dev.kosmx.player-anim:anim-core:0.4.0'

@@ -168,7 +168,15 @@ public final class EmotecraftFabricMod implements ModInitializer {
             }
         }
 
-        @Override protected ServerPlayerEntity playerEntity(Peer peer) { return peer.player; }
+        // Always cross the cancellable 2.2.7 hooks with a real entity. A
+        // connection in its place would skip mount and effect restrictions.
+        @Override protected void handleStreamEmote(NetData data, Peer peer) throws IOException {
+            super.handleStreamEmote(data, peer.player, peer);
+        }
+
+        @Override protected void streamEmote(NetData data, Peer peer, boolean forced, boolean fromPlayer) {
+            super.streamEmote(data, peer.player, forced, fromPlayer);
+        }
 
         @Override protected Peer getPlayerNetworkInstance(Object player) {
             if (!(player instanceof ServerPlayerEntity entity)) return null;

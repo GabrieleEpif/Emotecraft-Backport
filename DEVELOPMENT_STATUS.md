@@ -1,6 +1,6 @@
 # Compatibilità con le API storiche di Emotecraft
 
-**Sperimentale · Compat2 · 29 dicembre 2026**
+**Sperimentale · Compat3-dev · 29 dicembre 2026**
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
 ## Fase 1 · Codice e verifiche di Compat2
@@ -41,8 +41,22 @@ Il [test di collegamento binario](checks/emote-play/README.md) compila `LegacyLi
 
 Il controllo verifica anche la rimozione dei listener, l'identità di giocatore e clip, il tick frazionario moderno e l'assenza di modifiche ai metadati. Usando volutamente Legacy.8 al posto del candidato la verifica fallisce. Questo distingue una regressione reale dal controllo negativo atteso.
 
+## Fase 3 · Ripristino delle estensioni server moderne
+
+La revisione di Compat2 ha individuato due firme protette di Legacy.8 che erano state sostituite dalle firme storiche. Una sottoclasse che usava i metodi con `IServerNetworkInstance` poteva perdere la propria ridefinizione o fallire una chiamata a `super`. Aggiungere entrambe le versioni direttamente alla stessa classe avrebbe reso ambigui i selettori dei mixin basati solo sul nome.
+
+- `StreamHooks` ripristina i metodi protetti `handleStreamEmote(NetData, P)` e `streamEmote(NetData, P, boolean, boolean)`. Le sottoclassi che lavorano soltanto con connessioni non devono implementare una nuova conversione a entità.
+- `AbstractServerEmotePlay` dichiara un solo metodo per ciascuno dei due nomi storici. Conserva la verifica del mittente e condivide la validazione e la trasmissione con il percorso moderno. `ClassicLookup` conserva il metodo ponte con risultato `Object`.
+- `EmotecraftFabricMod.Server` passa l'entità del giocatore ai punti di iniezione storici. Il codice Fabric non trasmette direttamente dalla connessione. I listener e i codec delle fasi precedenti sono invariati.
+
+**Build e test mirati.** `:emotecraft:remapJar` ha prodotto Compat3-dev con JDK 17. I tre casi di `ServerStreamContractTest` hanno verificato che le ridefinizioni moderne siano chiamate una sola volta, che il rifiuto della verifica blocchi la trasmissione e che un mittente diverso dalla connessione corrente venga respinto. Anche i controlli di collegamento di `ClassicLinkTest` sono passati.
+
+La [verifica sul JAR rimappato](checks/server-hooks/README.md) ha superato tre gruppi di controlli. Ha seguito la registrazione del callback Fabric fino a `ServerCommands.register` e `EmoteCommands.install`, verificato i punti di iniezione storici e il ponte UUID, e seguito i metodi moderni fino alle chiamate con il giocatore effettivo. Il controllo negativo su Compat2 ha rilevato le firme moderne mancanti.
+
+Queste prove coprono codice e descrittori. L'esecuzione di una specifica iniezione durante una partita e la cancellazione effettiva dei comandi restano da verificare su Compat3-dev. I risultati della fase 1 si riferiscono a Compat2. I mixin che cercano un metodo moderno dichiarato direttamente nella classe concreta possono richiedere un adattamento perché i due metodi sono ora ereditati.
+
 ## Prossimi passi
 
-- Verificare in isolamento i punti di iniezione e la cancellazione dei comandi dopo la rimappatura. La presenza dei descrittori da sola non garantisce la compatibilità di ogni mixin.
-- Controllare le sottoclassi server compilate con Legacy.8. La fase 1 ha cambiato le firme protette di `handleStreamEmote` e `streamEmote` per riaprire i punti di iniezione storici.
+- Provare il collegamento di una sottoclasse già compilata con la Legacy.8 originale.
+- Verificare in isolamento il comportamento di mixin sintetici che annullano una richiesta o la registrazione dei comandi.
 - Estendere i test alle chiamate storiche ancora scoperte e valutare la conversione di clip esterne senza perdere i dati PAL. Mantenere separati i test indipendenti dalle prove che richiedono ambienti privati.

@@ -23,7 +23,7 @@ import java.util.UUID;
 /**
  * This will be used for modded servers
  */
-public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> extends ClassicLookup<P> {
+public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> extends StreamHooks<P> {
     protected boolean doValidate() {
         return Serializer.getConfig().validateEmote.get();
     }
@@ -32,13 +32,13 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
 
     @Override protected abstract P getPlayerFromUUID(UUID player);
 
-    // Keep the 2.2.7 mixin targets at the entity boundary. A Peer is not a
-    // PlayerEntity and would silently skip mount and effect restrictions.
-    protected abstract Object playerEntity(P peer);
-    protected abstract P getPlayerNetworkInstance(Object player);
+    // A peer-only Legacy.8 implementation has no entity mapping. Reject
+    // unknown entities instead of casting them to an arbitrary peer type.
+    protected P getPlayerNetworkInstance(Object player) { return null; }
 
     protected UUID getUUIDFromPlayer(Object player) {
-        return getUUIDFromPlayer(getPlayerNetworkInstance(player));
+        P peer = getPlayerNetworkInstance(player);
+        return peer == null ? null : getUUIDFromPlayer(peer);
     }
 
     protected void sendForPlayer(NetData data, Object player, UUID id) {
@@ -64,7 +64,7 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
                 break;
             case STREAM:
                 packet.data.prepareClassicView(packet.data.emoteData, packet.data.tick);
-                handleStreamEmote(packet.data, playerEntity(instance), instance);
+                handleStreamEmote(packet.data, instance);
                 break;
             case UNKNOWN:
             default:
@@ -72,16 +72,14 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
         }
     }
 
-    /**
-     * Handle received stream message
-     * @param data received data
-     * @param instance sender player
-     * @throws IOException probably not
-     */
-    @SuppressWarnings("ConstantConditions")
+    /** Entity-based 2.2.7 injection point. */
     protected void handleStreamEmote(NetData data, Object player, INetworkInstance sender) throws IOException {
         P instance = getPlayerNetworkInstance(player);
         if (instance == null || sender != instance) return;
+        validateAndStream(data, instance);
+    }
+
+    @Override final void validateAndStream(NetData data, P instance) throws IOException {
         if (Serializer.getConfig().restrictToServerEmotes.get()) {
             if (instance.getEmoteTracker().isForced() || data.emoteData == null) return;
             var id = data.emoteData.uuid();
@@ -100,7 +98,7 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
             EventResult result = ServerEmoteEvents.EMOTE_VERIFICATION.invoker().verify(data.emoteData, getUUIDFromPlayer(instance));
             if (result == EventResult.FAIL) {
                 EmotePacket.Builder stopMSG = new EmotePacket.Builder().configureToSendStop(data.emoteData.uuid()).configureTarget(getUUIDFromPlayer(instance)).setSizeLimit(0x100000, true);
-                if(instance != null)instance.sendMessage(stopMSG, null);
+                instance.sendMessage(stopMSG, null);
                 return;
             }
         }
@@ -122,12 +120,15 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
     private void startStream(NetData data, P player, boolean isForced, boolean isFromPlayer) {
         // The server may just have replaced the request with its own authorized clip.
         data.prepareClassicView(data.emoteData, data.tick);
-        streamEmote(data, playerEntity(player), isForced, isFromPlayer);
+        streamEmote(data, player, isForced, isFromPlayer);
     }
 
     protected void streamEmote(NetData data, Object entity, boolean isForced, boolean isFromPlayer) {
         P player = getPlayerNetworkInstance(entity);
-        if (player == null) return;
+        if (player != null) publishStream(data, player, isForced, isFromPlayer);
+    }
+
+    @Override final void publishStream(NetData data, P player, boolean isForced, boolean isFromPlayer) {
         player.getEmoteTracker().setPlayedEmote(data.emoteData, isForced, data.tick);
         ServerEmoteEvents.EMOTE_PLAY.invoker().onEmotePlay(data.emoteData, data.tick, getUUIDFromPlayer(player));
         data.isForced = isForced;
