@@ -1,10 +1,10 @@
 # Compatibilità con le API storiche di Emotecraft
 
-**Sperimentale · Compat3-dev · 29 dicembre 2026**
+**Sperimentale · Compat4 · 29 dicembre 2026**
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** Compat3-dev ha superato la compilazione, i test mirati sulle estensioni server, la verifica sul JAR rimappato e le iniezioni sintetiche in Fabric. Una sottoclasse compilata con Legacy.8 è tornata a funzionare senza ricompilazione. La verifica in partita della nuova revisione rimane aperta.
+**Stato attuale.** Compat4 parte da `36aed6d`. La prima compilazione corretta ha superato 19 test mirati. Le prove con applicazioni precompilate e in partita sono ancora in corso. Le sezioni precedenti descrivono le rispettive revisioni.
 
 [Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
@@ -83,7 +83,17 @@ Il [test di una sottoclasse esterna](checks/server-hooks/extension/README.md) co
 
 La correzione della fase 3 consente alla sottoclasse di continuare a lavorare con la connessione. Il percorso Fabric mantiene i controlli che richiedono l'entità. Questa verifica riguarda il contratto di una sottoclasse Java. Non garantisce l'accesso tramite reflection a metodi ereditati se il chiamante usa `getDeclaredMethod`.
 
+## Fase 6 · Clip esterne, eventi e librerie
+
+- `ClassicClip` accetta animazioni costruite da altre mod con Player Animator 1.0.2. Converte all'ingresso dell'API tramite il formato comune v2. Conserva UUID, tempi, convenzione di loop, curve rappresentabili e metadati compatibili. Un oggetto di ritorno creato dal backport mantiene l'originale PAL e il tick frazionario. Le viste interne di `ClassicPayload` rimangono leggere. La conversione non viene invocata dal renderer.
+- `ClassicClientEvents` e `ClassicServerEvents` espongono anche i campi di verifica e arresto con i vecchi descrittori. Gli eventi di arresto locale e remoto restano distinti. Nella verifica storica `FAIL` rifiuta, `CONSUME` accetta e termina la catena, `SUCCESS` lascia continuare gli altri listener. La vista completa viene creata solo se ci sono listener storici.
+- `ServerEmoteAPI` ripristina gli overload per playback normale e forzato, ricerca per UUID, lettura da stream e accesso alle raccolte caricate, pubbliche e nascoste. Le raccolte sono copie. Modificarle non altera i permessi o il catalogo del server. I lettori disponibili restano quelli del backport.
+- `ServerEmoteAPI` ed `EmotePlayTracker` espongono due descrittori JVM per `getPlayedEmote`. Il codice legacy riceve la propria coppia clip/tick intero. I client moderni conservano la coppia PAL/tick frazionario. Gradle genera due metodi sintetici perché Java non consente overload distinti solo per il tipo di ritorno.
+- Il primo tentativo di compilazione rendeva ambiguo `verify(null, id)`. Contrassegnare le due firme di verifica storiche come ponti sintetici ha preservato il comportamento dei sorgenti moderni. `ClassicApiTest` copre le clip esterne, i due tipi di ritorno, le pose, le interpolazioni e i metadati. I 19 casi mirati sono passati su JDK 17 e il JAR rimappato è stato prodotto.
+
+Il formato v2 non rappresenta tutte le caratteristiche PAL. Le espressioni dinamiche, la scala, l'asse secondario di flessione e gli oggetti musicali specifici di una libreria non hanno una conversione generale senza perdita. Non si copiano indicatori di autorizzazione o risultati di validazione dalle mod chiamanti.
+
 ## Prossimi passi
 
-- Verificare in partita la nuova revisione dei metodi server prima di considerare stabile Compat3-dev. I risultati precedenti di Compat2 non certificano la nuova build.
-- Estendere i test alle chiamate storiche ancora scoperte e valutare la conversione di clip esterne senza perdere i dati PAL. Mantenere separati i test indipendenti dalle prove che richiedono ambienti privati.
+- Verificare la lista client con le due API, che condividono la stessa firma JVM dopo la cancellazione dei tipi generici.
+- Provare il JAR finale in partita, mantenendo separati i test indipendenti dalle prove che richiedono ambienti privati.

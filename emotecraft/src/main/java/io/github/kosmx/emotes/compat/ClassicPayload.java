@@ -10,6 +10,10 @@ public abstract class ClassicPayload {
     public KeyframeAnimation emoteData;
 
     public final void prepareClassicView(Animation animation, float tick) {
-        emoteData = ClassicClip.view(animation, tick);
+        if (emoteData != null) {
+            var current = ClassicClip.source(emoteData);
+            if (current.animation() == animation && current.tick() == tick) return;
+        }
+        emoteData = ClassicClip.identity(animation, tick);
     }
 }

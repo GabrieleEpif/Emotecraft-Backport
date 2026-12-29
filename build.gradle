@@ -91,8 +91,54 @@ project(':bend') {
 }
 project(':emotecraft') {
     // Separate opt-in artifact for packs already using the 1.0.2 Player Animator API.
-    version = project.version.toString().replace('+mc', '.compat3-dev+mc')
+    version = project.version.toString().replace('+mc', '.compat4+mc')
     base.archivesName = 'emotecraft-backport'
+    // The old and current getPlayedEmote methods differ only by return type.
+    // Java source cannot spell both descriptors. Add synthetic forwarding
+    // methods to these two project classes before tests and Loom remapping.
+    tasks.named('compileJava', JavaCompile) {
+        // All listener implementations must see the legacy overloads during
+        // compilation, before we hide them from downstream source overload resolution.
+        options.incremental = false
+        doLast {
+            def out = destinationDirectory.get().asFile
+            ['client/ClientEmoteEvents$EmoteVerifier', 'server/ServerEmoteEvents$EmoteVerifier'].each { path ->
+                def file = new File(out, "io/github/kosmx/emotes/api/events/${path}.class")
+                def node = new org.objectweb.asm.tree.ClassNode()
+                new org.objectweb.asm.ClassReader(file.bytes).accept(node, 0)
+                def legacy = node.methods.find { it.name == 'verify' && it.desc.startsWith('(Ldev/kosmx/playerAnim/') }
+                assert legacy != null
+                legacy.access |= org.objectweb.asm.Opcodes.ACC_SYNTHETIC | org.objectweb.asm.Opcodes.ACC_BRIDGE
+                def writer = new org.objectweb.asm.ClassWriter(0)
+                node.accept(writer)
+                file.bytes = writer.toByteArray()
+            }
+            ['api/events/server/ServerEmoteAPI', 'server/network/EmotePlayTracker'].each { path ->
+                def file = new File(out, "io/github/kosmx/emotes/${path}.class")
+                def node = new org.objectweb.asm.tree.ClassNode()
+                new org.objectweb.asm.ClassReader(file.bytes).accept(node, 0)
+                def target = node.methods.find { it.name == 'getClassicPlayedEmote' }
+                assert target != null && target.desc.endsWith(')Ldev/kosmx/playerAnim/core/util/Pair;')
+                if (!node.methods.any { it.name == 'getPlayedEmote' && it.desc == target.desc }) {
+                    def op = org.objectweb.asm.Opcodes
+                    boolean isStatic = (target.access & op.ACC_STATIC) != 0
+                    def bridge = node.visitMethod(target.access | op.ACC_SYNTHETIC | op.ACC_BRIDGE,
+                            'getPlayedEmote', target.desc, null, null)
+                    bridge.visitCode()
+                    // The single reference is the UUID (static) or the tracker (instance).
+                    bridge.visitVarInsn(op.ALOAD, 0)
+                    bridge.visitMethodInsn(isStatic ? op.INVOKESTATIC : op.INVOKEVIRTUAL,
+                            node.name, target.name, target.desc, false)
+                    bridge.visitInsn(op.ARETURN)
+                    bridge.visitMaxs(1, 1)
+                    bridge.visitEnd()
+                    def writer = new org.objectweb.asm.ClassWriter(0)
+                    node.accept(writer)
+                    file.bytes = writer.toByteArray()
+                }
+            }
+        }
+    }
     dependencies {
         compileOnly 'dev.kosmx.player-anim:anim-core:0.4.0'
         testImplementation 'dev.kosmx.player-anim:anim-core:0.4.0'

@@ -1,22 +1,70 @@
 package io.github.kosmx.emotes.api.events.server;
 
 import com.zigythebird.playeranimcore.animation.Animation;
+import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
+import dev.kosmx.playerAnim.core.util.UUIDMap;
+import io.github.kosmx.emotes.compat.ClassicClip;
+import io.github.kosmx.emotes.server.serializer.UniversalEmoteSerializer;
 import io.github.kosmx.emotes.api.services.IEmotecraftService;
 import io.github.kosmx.emotes.common.tools.ServiceLoaderUtil;
 import it.unimi.dsi.fastutil.Pair;
 import org.jetbrains.annotations.Nullable;
-import java.util.UUID;
+import java.io.InputStream;
+import java.util.*;
 
 public abstract class ServerEmoteAPI implements IEmotecraftService {
 
     /** Legacy stop calls pass a null clip. */
-    public static void setPlayerPlayingEmote(UUID player, @Nullable dev.kosmx.playerAnim.core.data.KeyframeAnimation clip) {
-        if (clip == null) {
-            setPlayerPlayingEmote(player, null, 0);
-            return;
+    public static void setPlayerPlayingEmote(UUID player, @Nullable KeyframeAnimation clip) {
+        playEmote(player, clip, false);
+    }
+
+    public static void forcePlayEmote(UUID player, @Nullable KeyframeAnimation clip) {
+        playEmote(player, clip, true);
+    }
+
+    public static void playEmote(UUID player, @Nullable KeyframeAnimation clip, boolean forced) {
+        if (clip == null) playEmote(player, null, 0, forced);
+        else {
+            var source = ClassicClip.source(clip);
+            playEmote(player, source.animation(), source.tick(), forced);
         }
-        var view = io.github.kosmx.emotes.compat.ClassicClip.source(clip);
-        setPlayerPlayingEmote(player, view.animation(), view.tick());
+    }
+
+    public static dev.kosmx.playerAnim.core.util.Pair<KeyframeAnimation, Integer> getClassicPlayedEmote(UUID player) {
+        return ClassicClip.played(getPlayedEmote(player));
+    }
+
+    public static KeyframeAnimation getEmote(UUID id) {
+        return ClassicClip.view(UniversalEmoteSerializer.getEmote(id), 0);
+    }
+
+    public static HashMap<UUID, KeyframeAnimation> getLoadedEmotes() {
+        return classicLibrary(UniversalEmoteSerializer.getLoadedEmotes());
+    }
+
+    public static UUIDMap<KeyframeAnimation> getPublicEmotes() {
+        return classicLibrary(UniversalEmoteSerializer.SERVER_EMOTES);
+    }
+
+    public static UUIDMap<KeyframeAnimation> getHiddenEmotes() {
+        return classicLibrary(UniversalEmoteSerializer.HIDDEN_SERVER_EMOTES);
+    }
+
+    // A snapshot cannot change the server's authorized set or publish hidden clips.
+    private static UUIDMap<KeyframeAnimation> classicLibrary(Map<UUID, Animation> clips) {
+        var result = new UUIDMap<KeyframeAnimation>();
+        clips.forEach((id, clip) -> result.put(id, ClassicClip.view(clip, 0)));
+        return result;
+    }
+
+    public static List<KeyframeAnimation> deserializeEmote(InputStream input, @Nullable String name, String format) {
+        String suffix = format.startsWith(".") ? format : "." + format;
+        String file = name == null || name.isBlank() ? "emote" : name;
+        if (!file.endsWith(suffix)) file += suffix;
+        var result = new ArrayList<KeyframeAnimation>();
+        UniversalEmoteSerializer.readData(input, file).values().forEach(a -> result.add(ClassicClip.view(a, 0)));
+        return result;
     }
 
     /**

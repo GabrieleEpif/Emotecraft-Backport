@@ -60,6 +60,10 @@ public class EmotePlayTracker {
         } else return false;
     }
 
+    public dev.kosmx.playerAnim.core.util.Pair<dev.kosmx.playerAnim.core.data.KeyframeAnimation, Integer> getClassicPlayedEmote() {
+        return io.github.kosmx.emotes.compat.ClassicClip.played(getPlayedEmote());
+    }
+
     /**
      * Get the currently played emote and the tick time
      * @return null if not playing emote

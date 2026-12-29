@@ -1,9 +1,9 @@
 # Emotecraft Backport
 
-> **Experimental Compat3-dev for Player Animator 1.0.2** - [Development status](../DEVELOPMENT_STATUS.md).
+> **Experimental Compat4 for Player Animator 1.0.2** - [Development status](../DEVELOPMENT_STATUS.md).
 > Use the Emotecraft JAR from this branch in place of the old Emotecraft 2.2.7 build 50 or the standard Backport JAR.
 > Keep the original Player Animator 1.0.2 alongside the separate Legacy.8 PAL and Bendable Cuboids backports.
-> Compat3-dev supports the old play listeners, stop calls and server hooks listed in the module changelog. This variant does not implement every 2.2.7 API.
+> Compat4 supports the old play listeners, stop calls and server hooks listed in the module changelog. This variant does not implement every 2.2.7 API.
 > On the legacy v2 network path, Backflip, Twerk and Club Penguin Dance use smaller maximum displacements. Club Penguin Dance also uses fewer samples. Other clips and modern PAL playback retain their original data. Custom clips must still meet the receiving player's validation limits.
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**

@@ -44,6 +44,15 @@ public final class ServerEmoteEvents implements ClassicServerEvents {
          * @return
          */
         EventResult verify(Animation emote, UUID userID);
+
+        default dev.kosmx.playerAnim.core.impl.event.EventResult verify(
+                dev.kosmx.playerAnim.core.data.KeyframeAnimation clip, UUID userID) {
+            return switch (verify(io.github.kosmx.emotes.compat.ClassicClip.source(clip).animation(), userID)) {
+                case FAIL -> dev.kosmx.playerAnim.core.impl.event.EventResult.FAIL;
+                case SUCCESS -> dev.kosmx.playerAnim.core.impl.event.EventResult.CONSUME;
+                case PASS -> dev.kosmx.playerAnim.core.impl.event.EventResult.PASS;
+            };
+        }
     }
 
 
