@@ -37,8 +37,8 @@ public final class EmotecraftClientFabricMod implements ClientModInitializer {
                 dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("emotes-client")
                         .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("play")
                                 .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("emote", com.mojang.brigadier.arguments.StringArgumentType.string())
-                                        .suggests((ctx, builder) -> EmoteCommands.suggest(ClientEmoteAPI.clientEmoteList(), builder))
-                                        .executes(c -> ClientEmoteAPI.playEmote(EmoteCommands.find(ClientEmoteAPI.clientEmoteList(), c.getArgument("emote", String.class))) ? 1 : 0)))
+                                        .suggests((ctx, builder) -> EmoteCommands.suggest(ClientEmoteAPI.clientAnimations(), builder))
+                                        .executes(c -> ClientEmoteAPI.playEmote(EmoteCommands.find(ClientEmoteAPI.clientAnimations(), c.getArgument("emote", String.class))) ? 1 : 0)))
                         .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("stop")
                                 .executes(c -> ClientEmoteAPI.stopEmote() ? 1 : 0))));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(

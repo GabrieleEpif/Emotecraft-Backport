@@ -3,10 +3,12 @@ package io.github.kosmx.emotes.api.events.client;
 import com.zigythebird.playeranimcore.animation.Animation;
 import io.github.kosmx.emotes.api.services.IEmotecraftService;
 import io.github.kosmx.emotes.common.tools.ServiceLoaderUtil;
+import io.github.kosmx.emotes.compat.ClassicCatalog;
 import org.jetbrains.annotations.Nullable;
 import java.util.Collection;
 
 public abstract class ClientEmoteAPI implements IEmotecraftService {
+    private static final StackWalker CALLERS = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
     /**
      * Stop play an emote.
      */
@@ -45,7 +47,17 @@ public abstract class ClientEmoteAPI implements IEmotecraftService {
      * You can not modify the list.
      * @return Client-side active emotes
      */
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static Collection<Animation> clientEmoteList() {
+        return ClassicCatalog.expectsLegacy(CALLERS.getCallerClass())
+                ? (Collection) classicEmoteList() : clientAnimations();
+    }
+
+    public static Collection<dev.kosmx.playerAnim.core.data.KeyframeAnimation> classicEmoteList() {
+        return ClassicCatalog.views(clientAnimations());
+    }
+
+    public static Collection<Animation> clientAnimations() {
         return INSTANCE.clientEmoteListImpl();
     }
 

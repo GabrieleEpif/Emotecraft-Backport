@@ -103,7 +103,7 @@ public class EmoteMenu extends Screen {
         // A saved favourite may refer to a second UUID for the same animation.
         var library = favorites
                 ? config().favorites.stream().map(ClientEmotePlay::find).filter(Objects::nonNull).toList()
-                : ClientEmoteAPI.clientEmoteList();
+                : ClientEmoteAPI.clientAnimations();
         if (browse && !folder.isEmpty() && !library.isEmpty()) {
             Set<String> paths = new HashSet<>();
             for (Animation clip : library) paths.add(Objects.toString(clip.data().getRaw("folderpath"), ""));

@@ -36,6 +36,9 @@ subprojects {
     apply plugin: 'fabric-loom'
     group = rootProject.maven_group
     version = "${upstream[name]}-legacy.${legacy_revision}+mc${minecraft_version}"
+    // Finalize this input before processResources snapshots it. Otherwise
+    // incremental builds can reuse the previous fabric.mod.json in a new JAR.
+    if (name == 'emotecraft') version = version.toString().replace('+mc', '.compat4+mc')
     base.archivesName = archives[name] + '-legacy'
     repositories {
         mavenCentral()
@@ -91,7 +94,6 @@ project(':bend') {
 }
 project(':emotecraft') {
     // Separate opt-in artifact for packs already using the 1.0.2 Player Animator API.
-    version = project.version.toString().replace('+mc', '.compat4+mc')
     base.archivesName = 'emotecraft-backport'
     // The old and current getPlayedEmote methods differ only by return type.
     // Java source cannot spell both descriptors. Add synthetic forwarding

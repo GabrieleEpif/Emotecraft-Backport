@@ -4,6 +4,7 @@ package io.github.kosmx.emotes.common.network.objects;
 import com.zigythebird.playeranimcore.network.LegacyAnimationBinary;
 import io.github.kosmx.emotes.common.network.PacketConfig;
 import io.github.kosmx.emotes.compat.ClassicBuiltins;
+import io.github.kosmx.emotes.compat.ClassicClip;
 import io.netty.buffer.ByteBuf;
 
 import java.io.IOException;
@@ -17,7 +18,7 @@ public class EmoteDataPacket extends AbstractNetworkPacket {
         assert config.emoteData != null;
         buf.writeInt((int) config.tick);
         var animation = version == 2 ? ClassicBuiltins.forV2(config.emoteData) : config.emoteData;
-        LegacyAnimationBinary.write(animation, buf, version);
+        ClassicClip.writeLegacy(animation, buf, version);
     }
 
     @Override

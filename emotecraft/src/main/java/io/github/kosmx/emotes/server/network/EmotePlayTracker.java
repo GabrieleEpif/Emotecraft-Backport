@@ -16,6 +16,9 @@ public class EmotePlayTracker {
     public EmotePlayTracker() { this(System::nanoTime); }
     EmotePlayTracker(LongSupplier clock) { this.clock = clock; }
     private boolean isForced = false;
+    private long revision;
+
+    long revision() { return revision; }
 
     /**
      * Set the currently played emote.
@@ -36,6 +39,7 @@ public class EmotePlayTracker {
     }
 
     public void setPlayedEmote(@Nullable Animation data, boolean isForced, float offset) {
+        revision++;
         this.offset = offset;
         this.currentEmote = data;
 

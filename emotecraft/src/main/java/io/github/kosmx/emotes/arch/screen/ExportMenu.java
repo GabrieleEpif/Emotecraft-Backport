@@ -75,7 +75,7 @@ public class ExportMenu extends Screen {
     }
 
     private void export(IWriter writer) {
-        var animations = all ? ClientEmoteAPI.clientEmoteList().stream()
+        var animations = all ? ClientEmoteAPI.clientAnimations().stream()
                 .filter(a -> !a.data().has(EmoteSerializer.BUILT_IN_KEY)).toList() : List.of(selected);
         String extension = writer.getExtension();
         var directory = InstanceService.INSTANCE.getExternalEmoteDir().resolve(all ? extension + "_export" : "_export");

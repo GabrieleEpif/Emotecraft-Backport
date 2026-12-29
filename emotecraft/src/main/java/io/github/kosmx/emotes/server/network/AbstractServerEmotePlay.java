@@ -129,8 +129,13 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
     }
 
     @Override final void publishStream(NetData data, P player, boolean isForced, boolean isFromPlayer) {
-        player.getEmoteTracker().setPlayedEmote(data.emoteData, isForced, data.tick);
+        var tracker = player.getEmoteTracker();
+        tracker.setPlayedEmote(data.emoteData, isForced, data.tick);
+        long started = tracker.revision();
         ServerEmoteEvents.EMOTE_PLAY.invoker().onEmotePlay(data.emoteData, data.tick, getUUIDFromPlayer(player));
+        // A listener can stop or replace the clip synchronously. Do not send
+        // the earlier start after its stop, even if the new clip has the same ID.
+        if (started != tracker.revision()) return;
         data.isForced = isForced;
         data.player = getUUIDFromPlayer(player);
         data.strictSizeLimit = false;

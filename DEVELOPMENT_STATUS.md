@@ -4,7 +4,7 @@
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** Compat4 parte da `36aed6d`. La prima compilazione corretta ha superato 19 test mirati. Le prove con applicazioni precompilate e in partita sono ancora in corso. Le sezioni precedenti descrivono le rispettive revisioni.
+**Stato attuale.** Compat4 parte da `36aed6d`. La compilazione pulita ha superato 27 test mirati. Sono in corso le prove con applicazioni precompilate e in partita. Le sezioni precedenti descrivono le rispettive revisioni.
 
 [Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
@@ -93,7 +93,16 @@ La correzione della fase 3 consente alla sottoclasse di continuare a lavorare co
 
 Il formato v2 non rappresenta tutte le caratteristiche PAL. Le espressioni dinamiche, la scala, l'asse secondario di flessione e gli oggetti musicali specifici di una libreria non hanno una conversione generale senza perdita. Non si copiano indicatori di autorizzazione o risultati di validazione dalle mod chiamanti.
 
+## Fase 7 · Catalogo, arresto sincrono e compilazione pulita
+
+- Un programma compilato contro 2.2.7 generava una `ClassCastException` leggendo il catalogo. Entrambe le API espongono `clientEmoteList()Collection` dopo la cancellazione dei generici. `ClassicCatalog` riconosce le classi chiamanti che fanno riferimento al solo tipo storico e memorizza la decisione per classe. La lista è una copia in sola lettura che converte ogni voce al primo accesso. Con entrambe le API nella stessa classe, chiamate indirette o bytecode non disponibile la scelta può risultare ambigua e prevale PAL. I nuovi sorgenti possono usare i metodi espliciti `classicEmoteList()` e `clientAnimations()` di `ClientEmoteAPI`.
+- `EmoteMenu`, `AdvancedSearch`, `ExportMenu` ed `EmotecraftClientFabricMod` accedono direttamente al catalogo PAL. Il rilevamento del chiamante è limitato all'API esterna ambigua. `ClassicApiTest` verifica il riuso della stessa vista e dello stesso payload per 10.000 letture, il cambio di tick e la rimozione del riferimento. È un controllo di riuso, senza misure della memoria totale.
+- `ClassicClip` ed `EmoteDataPacket` ripristinano nella scrittura storica i tempi di arresto e di ripresa originali, incluso il tick zero, e il flag relativo al contenuto. PAL continua a usare internamente la propria convenzione per i cicli.
+- Un listener può interrompere un'emote durante `EMOTE_PLAY`. `ClientEmotePlay` annulla l'avvio locale in sospeso. `AbstractServerEmotePlay` controlla la revisione di `EmotePlayTracker` dopo il callback per evitare un avvio superato. `ServerStreamContractTest` verifica una sola notifica di stop agli osservatori, lo stop al mittente e il tracker vuoto.
+- La prima build incrementale aveva il nome corretto ma il descrittore Fabric di Compat3-dev. In `build.gradle` la versione viene ora fissata prima che Gradle registri gli input delle risorse. Verificato il descrittore della nuova build pulita e confrontato ogni elemento dei due archivi. Solo `fabric.mod.json` è cambiato. SHA-256 del JAR di Emotecraft verificato `74bdf3c5670dcb6515fcbcb3d07c22224782d2824b9a92812c58849c06a2cce6`.
+- JDK 17 e Gradle offline, rimappatura riuscita. Superati tutti i 27 casi di `ClassicApiTest`, `ClassicLinkTest`, `ClassicBuiltinsTest`, `ListenerContractTest`, `ServerStreamContractTest`, `EmotePlayTrackerTest` ed `EmoteFragmentsTest`, nessun caso saltato. Il vecchio launcher autonomo dei listener richiede anche Netty dopo l'introduzione delle viste complete.
+
 ## Prossimi passi
 
-- Verificare la lista client con le due API, che condividono la stessa firma JVM dopo la cancellazione dei tipi generici.
+- Aggiornare il launcher dei listener e documentare le verifiche di collegamento con programmi compilati separatamente.
 - Provare il JAR finale in partita, mantenendo separati i test indipendenti dalle prove che richiedono ambienti privati.

@@ -14,6 +14,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.nio.ByteBuffer;
 import java.util.UUID;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -69,8 +70,8 @@ class ClassicApiTest {
         assertEquals(original.isInfinite, view.isInfinite);
         assertEquals(original.beginTick, view.beginTick);
         assertEquals(original.endTick, view.endTick);
-        if (loop) assertEquals(original.returnToTick, view.returnToTick);
-        else assertEquals(original.stopTick, view.stopTick);
+        assertEquals(original.returnToTick, view.returnToTick);
+        assertEquals(original.stopTick, view.stopTick);
         check(original.getPart("head").pitch, view.getPart("head").pitch);
         check(original.getPart("body").y, view.getPart("body").y);
         check(original.getPart("leftArm").x, view.getPart("leftArm").x);
@@ -109,5 +110,37 @@ class ClassicApiTest {
         assertTrue(tracker.isForced());
         tracker.setPlayedEmote((KeyframeAnimation) null, false);
         assertNull(handle.invoke(tracker));
+    }
+
+    @Test void repeatedAccessReusesLocalViewsAndRefreshesTheTick() {
+        var pal = ClassicClip.source(external(false)).animation();
+        var list = ClassicCatalog.views(List.of(pal));
+        var view = list.get(0);
+        var payload = new ClassicPayload() {};
+        payload.prepareClassicView(pal, 0);
+        var original = payload.emoteData;
+        for (int i = 0; i < 10_000; i++) {
+            assertSame(view, list.get(0));
+            assertSame(pal, ClassicClip.source(view).animation());
+            payload.prepareClassicView(pal, 0);
+            assertSame(original, payload.emoteData);
+        }
+        payload.prepareClassicView(pal, 4.5f);
+        assertNotSame(original, payload.emoteData);
+        assertEquals(4.5f, ClassicClip.source(payload.emoteData).tick());
+        payload.prepareClassicView(null, 0);
+        assertNull(payload.emoteData);
+    }
+
+    @Test void externalTimingAndContentFlagSurviveLegacyRelay() {
+        var builder = external(true).mutableCopy();
+        builder.nsfw = true;
+        builder.returnTick = 0;
+        var old = builder.build();
+        var pal = ClassicClip.source(old).animation();
+        var again = ClassicClip.view(pal, 0);
+        assertTrue(again.nsfw);
+        assertEquals(old.returnToTick, again.returnToTick);
+        assertEquals(old.stopTick, again.stopTick);
     }
 }

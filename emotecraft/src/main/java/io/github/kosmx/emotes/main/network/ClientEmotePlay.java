@@ -132,9 +132,13 @@ public final class ClientEmotePlay extends ClientEmoteAPI {
         return controller != null && controller.forced && controller.isActive();
     }
 
+    // Only set during synchronous local play callbacks on the client thread.
+    private static Animation startingLocal;
+
     public static boolean clientStopLocalEmote() {
         var player = MinecraftClient.getInstance().player;
         if (player == null) return false;
+        if (startingLocal != null) return clientStopLocalEmote(startingLocal);
         var controller = of(player);
         return EmotePlayer.isRunningEmote(controller) && clientStopLocalEmote(controller.getCurrentAnimationInstance());
     }
@@ -142,6 +146,7 @@ public final class ClientEmotePlay extends ClientEmoteAPI {
     public static boolean clientStopLocalEmote(Animation animation) {
         var player = MinecraftClient.getInstance().player;
         if (player == null || animation == null || isForcedEmote()) return false;
+        if (startingLocal == animation) startingLocal = null;
         ClientPacketManager.send(new EmotePacket.Builder().configureToSendStop(animation.uuid(), player.getUuid()), null);
         of(player).stop();
         ClientEmoteEvents.LOCAL_EMOTE_STOP.invoker().onEmoteStop();
@@ -155,12 +160,19 @@ public final class ClientEmotePlay extends ClientEmoteAPI {
 
     private static void play(PlayerEntity player, Animation animation, float tick, boolean forced) {
         // Build 176 notifies listeners before replacing the current animation.
-        ClientEmoteEvents.EMOTE_PLAY.invoker().onEmotePlay(animation, tick, player.getUuid());
+        var client = MinecraftClient.getInstance();
+        boolean local = player == client.player && !forced;
+        if (local) startingLocal = animation;
+        try {
+            ClientEmoteEvents.EMOTE_PLAY.invoker().onEmotePlay(animation, tick, player.getUuid());
+            if (local && startingLocal != animation) return;
+        } finally {
+            if (local) startingLocal = null;
+        }
         var controller = of(player);
         controller.stop();
         controller.forced = forced;
         controller.triggerAnimation(animation, tick);
-        var client = MinecraftClient.getInstance();
         if (player == client.player && PlatformTools.getCameraType().isFirstPerson()) {
             var perspective = EmotecraftClientFabricMod.config().cameraType.get();
             if (!perspective.isFirstPerson()) {

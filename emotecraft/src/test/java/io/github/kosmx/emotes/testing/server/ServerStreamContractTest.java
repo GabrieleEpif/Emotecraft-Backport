@@ -54,10 +54,15 @@ class ServerStreamContractTest {
     private static class Server extends AbstractServerEmotePlay<Peer> {
         final Peer peer = new Peer();
         int requests, streams, broadcasts;
+        UUID lastBroadcastStop;
         @Override protected UUID getUUIDFromPlayer(Peer source) { return PLAYER; }
         @Override protected Peer getPlayerFromUUID(UUID id) { return PLAYER.equals(id) ? peer : null; }
         @Override protected boolean doValidate() { return true; }
-        @Override protected void sendForEveryoneElse(NetData data, Peer source) { broadcasts++; }
+        @Override protected void sendForEveryoneElse(NetData data, Peer source) {
+            broadcasts++;
+            lastBroadcastStop = data.stopEmoteID;
+        }
+        void stop() { stopEmote(peer, null); }
         @Override protected void handleStreamEmote(NetData data, Peer sender) throws IOException {
             requests++;
             super.handleStreamEmote(data, sender);
@@ -94,6 +99,22 @@ class ServerStreamContractTest {
             assertNull(server.peer.tracker.getPlayedEmote());
         } finally {
             ServerEmoteEvents.EMOTE_VERIFICATION.unregister(deny);
+        }
+    }
+
+    @Test void synchronousStopCannotBeFollowedByTheCancelledStart() throws IOException {
+        var server = new Server();
+        ServerEmoteEvents.EmotePlayEvent cancel = (animation, tick, id) -> server.stop();
+        ServerEmoteEvents.EMOTE_PLAY.register(cancel);
+        try {
+            server.receiveMessage(request(), server.peer);
+            assertEquals(1, server.streams);
+            assertEquals(1, server.broadcasts);
+            assertEquals(clip.uuid(), server.lastBroadcastStop);
+            assertEquals(clip.uuid(), server.peer.stopped);
+            assertNull(server.peer.tracker.getPlayedEmote());
+        } finally {
+            ServerEmoteEvents.EMOTE_PLAY.unregister(cancel);
         }
     }
 

@@ -19,6 +19,8 @@ import java.util.Map;
  */
 public record ClassicClip(Animation animation, float tick) {
     private static final String SOURCE = "emotecraft:local-pal-source";
+    private static final String TIMING = "emotecraft:classic-timing";
+    private record Timing(int stop, int restart) {}
     private static final int V2 = 2;
     private static final int MAX_BYTES = 4 * 1024 * 1024;
     private static final List<String> TEXT = List.of("name", "description", "author");
@@ -34,7 +36,7 @@ public record ClassicClip(Animation animation, float tick) {
         if (animation == null) return null;
         var buffer = Unpooled.buffer(256, MAX_BYTES);
         try {
-            LegacyAnimationBinary.write(animation, buffer, V2);
+            writeLegacy(animation, buffer, V2);
             var clip = AnimationBinary.read(buffer.nioBuffer(), V2);
             copyMetadata(animation.data().data(), clip.extraData);
             clip.extraData.put(SOURCE, new ClassicClip(animation, tick));
@@ -46,6 +48,18 @@ public record ClassicClip(Animation animation, float tick) {
         } finally {
             buffer.release();
         }
+    }
+
+    /** Restore the old stop and restart fields which PAL normalizes on import. */
+    public static void writeLegacy(Animation animation, io.netty.buffer.ByteBuf out, int version) {
+        int start = out.writerIndex();
+        LegacyAnimationBinary.write(animation, out, version);
+        // Legacy header: begin, end, stop, loop flag, restart, easing flag, content flag.
+        if (animation.data().getRaw(TIMING) instanceof Timing timing) {
+            out.setInt(start + 8, timing.stop());
+            out.setInt(start + 13, timing.restart());
+        }
+        if (Boolean.TRUE.equals(animation.data().getRaw("nsfw"))) out.setBoolean(start + 18, true);
     }
 
     /** Cheap field view for mixins which only inspect the ID and call the tracker. */
@@ -78,6 +92,7 @@ public record ClassicClip(Animation animation, float tick) {
             if (input.isReadable() || !clip.getUuid().equals(converted.uuid()))
                 throw new IllegalArgumentException("Incomplete legacy animation conversion");
             copyMetadata(clip.extraData, converted.data().data());
+            converted.data().put(TIMING, new Timing(clip.stopTick, clip.returnToTick));
             if (clip.nsfw) converted.data().put("nsfw", true);
             return new ClassicClip(converted, 0);
         } catch (IOException error) {

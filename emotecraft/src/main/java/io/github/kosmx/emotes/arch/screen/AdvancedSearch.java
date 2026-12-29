@@ -43,7 +43,7 @@ final class AdvancedSearch {
 
     static TextFieldWidget create(TextRenderer font, int x, int y, int width) {
         return new AutoCompletingEditBox<>(font,x,y,width,18,Text.translatable("legacy.search"),
-                TYPE, () -> List.copyOf(ClientEmoteAPI.clientEmoteList()));
+                TYPE, () -> List.copyOf(ClientEmoteAPI.clientAnimations()));
     }
 
     static boolean over(TextFieldWidget box, double x, double y) {
