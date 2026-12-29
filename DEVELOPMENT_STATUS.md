@@ -4,7 +4,7 @@
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** Compat4.1 prosegue da `36aed6d` attraverso Compat4. Superati i test mirati, i controlli binari, la partita con il profilo di gioco originale in copia e le prove a due client in ambiente indipendente. La verifica aggiuntiva con Art Of Motion è in corso. Il server dedicato richiede adattamenti di laboratorio. I risultati di ciascuna fase si riferiscono alla versione indicata.
+**Stato attuale.** Compat4.1 prosegue da `36aed6d` attraverso Compat4. Superati i test mirati, i controlli binari, la partita con il profilo di gioco originale in copia e le prove a due client in ambiente indipendente. Nella sessione aggiuntiva con Art Of Motion rimane aperto il caso della chiamata diretta in sella. Il server dedicato richiede adattamenti di laboratorio. I risultati di ciascuna fase si riferiscono alla versione indicata.
 
 [Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
@@ -170,7 +170,26 @@ Prima della correzione, un client Compat4 ha avviato tutte le 11 emote integrate
 
 **Ricompilazione da archivio Git**. I tre moduli sono stati ricostruiti separatamente dall'archivio di `77f235f`. Emotecraft è identico byte per byte al JAR di `e59dfe7`. Nelle dipendenze le 223 classi di PAL e le 30 di Bendable Cuboids sono identiche a Legacy.8. Differiscono solo il nome visualizzato e i titoli di tre documenti.
 
-## Prossimi passi
+## Fase 13 · Verifica della consegna
 
-- Completare il controllo aggiuntivo di Art Of Motion con selezione delle risorse e bersaglio dell'attacco verificati.
-- Registrare i risultati nel verso di invio storico e i limiti residui della convalida su server.
+- Dal mittente originale 2.2.7 build 50 al server e all'osservatore Compat4.1 sono state riprodotte e fermate tutte le nove emote incluse nel JAR storico. Sommando le cinque combinazioni indipendenti si ottengono 53 prove di serie, quattro personalizzate e 12 controlli di durata superati. Non è stato provato l'invio di una clip personalizzata dal mittente 2.2.7.
+- Sul dedicato di laboratorio Compat4.1 sono state verificate in esecuzione quattro iniezioni delle mod di gioco, tre sul percorso server e una sulla registrazione dei comandi. Confermato l'annullamento sia sul dispatcher reale sia su un dispatcher separato. I server dedicati con il profilo hanno salvato i mondi ma sono rimasti processi attivi che il supervisore ha dovuto terminare. Il banco di rete indipendente ha completato la chiusura ordinaria.
+- Una riconnessione di Compat4.1 sul dedicato 2.2.7 di laboratorio è stata respinta dal controllo di accesso del profilo. Era stato osservato un rifiuto anche alla riconnessione del client 2.2.7. Il controllo è rimasto attivo. Il risultato con due client indipendenti non convalida due giocatori contemporanei nel profilo privato.
+
+**Sessione con i tre JAR ricompilati e Art Of Motion attiva**. La copia con tutte le mod di gioco originali e l'estensione ha caricato le risorse e raggiunto il mondo locale. Verificati nuovamente importazione, stop, clip esterna e inibizione. Con la stessa spada il clic sul terreno ha avviato lo scavo e quello in aria ha prodotto un solo evento di Better Combat, seguito dalla corretta riproduzione di Backflip. Il controllo si limita alle azioni e agli stati osservati. Non certifica tutte le pose disponibili.
+
+La sonda ha registrato **93 controlli riusciti e uno fallito**, uscita del processo 0. A cavallo la ruota rifiuta la richiesta. L'ulteriore chiamata diretta a `playEmote(KeyframeAnimation)` in sella ha invece generato un evento di avvio sul server integrato. Al decimo tick entrambi i lati erano inattivi. La verifica richiedeva che non si generasse nessun evento. Resta da confrontare questo punto con l'implementazione originale nello stesso ambiente.
+
+### JAR della prova
+
+| Modulo | SHA-256 |
+|---|---|
+| Emotecraft Backport Compat4.1 | `999ab5391ffbca3a60552a2f38f6299f3cf1208bab51a0fd102cc7b9082cc0d7` |
+| Player Animation Library Backport 1.1.13 Legacy.8 | `29d4d5d5e6a1c686d6a947d59579f43e777b40325e8dbbee21f7a675621b08ba` |
+| Bendable Cuboids Backport 2.0.1 Legacy.8 | `8a039d838b29085b13a0bcb8d14bff2b368a612cfa063aad312e99f02371d939` |
+
+### Limiti e prossime verifiche
+
+- Servono due postazioni autorizzate e i componenti dedicati originali per convalidare la sincronizzazione con tutte le integrazioni di gioco senza adattamenti del server. Restano da verificare le condizioni legate a ruoli o stati privati non disponibili localmente e la chiusura ordinaria del dedicato completo.
+- Il supporto binario copre le chiamate descritte. La ricompilazione di sorgenti storici può richiedere interventi. Restano i vincoli del catalogo a tipo generico cancellato, del protocollo v2 e dei metadati storici non rappresentabili nel formato PAL.
+- Nessun collegamento a server pubblici. Nessun rilascio o modifica del ramo principale.
