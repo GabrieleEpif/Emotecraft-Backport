@@ -1,12 +1,14 @@
 # Compatibilità con le API storiche di Emotecraft
 
-**Sperimentale · Compat4.1 · 29 dicembre 2026**
+**Compat4.1 final · Candidata per il collaudo privato · 29 dicembre 2026**
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** Compat4.1 è una candidata sperimentale per test locali. Il lavoro riprende da `36aed6d`. Il codice eseguibile è quello di `e59dfe7`. Confermati 34 test mirati, i controlli binari, una partita locale con il profilo di gioco originale in copia e cinque combinazioni a due client in ambiente indipendente. Confermata la parità con 2.2.7 della chiamata diretta su cavalcatura ferma nel mondo integrato. La convalida multiplayer del profilo privato resta incompleta.
+**Stato attuale.** La revisione finale parte da `dca81e2` e corregge l'ordine dei callback misti. Sono passati i 34 test mirati, le prove binarie e i nuovi controlli sulle interazioni fra listener. I dati delle fasi 1-14 si riferiscono alle build precedenti. Il collaudo con due utenti autorizzati sul server di prova originale resta aperto.
 
-**Installazione client.** Sostituire la sola implementazione di Emotecraft con `emotecraft-backport-3.2.0-b.build.176-legacy.8.compat4.1+mc1.19.2.jar`. Usare `player-animation-library-legacy-1.1.13-legacy.8+mc1.19.2.jar` e `bendable-cuboids-legacy-2.0.1-legacy.8+mc1.19.2.jar`. Mantenere Player Animator 1.0.2 e Fabric API. Le due librerie di animazione hanno identificatori distinti. Evitare duplicati. I risultati di ciascuna fase si riferiscono soltanto alla versione indicata.
+**Installazione.** Sostituire la sola implementazione di Emotecraft con `emotecraft-backport-3.2.0-b.build.176-legacy.8.compat4.1.final+mc1.19.2.jar`. Usare `player-animation-library-legacy-1.1.13-legacy.8+mc1.19.2.jar` su entrambi i lati e `bendable-cuboids-legacy-2.0.1-legacy.8+mc1.19.2.jar` solo sul client. Mantenere Player Animator 1.0.2 e Fabric API. Le due librerie di animazione hanno identificatori distinti. Evitare duplicati.
+
+SHA-256 di Emotecraft nella consegna locale `4c7166662bec32f19637ba02a8d2fbaf1fa7ff1ddc05a6bdfc23a0df21a77b50`. Le impronte dei moduli PAL e Bendable Cuboids sono invariate rispetto alla fase 13.
 
 [Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
@@ -209,3 +211,18 @@ Entrambe le sessioni si sono chiuse con codice 0. L'aspettativa di zero eventi d
 - Servono due postazioni autorizzate e i componenti dedicati originali per convalidare la sincronizzazione con tutte le integrazioni di gioco senza adattamenti del server. Restano da verificare le condizioni legate a ruoli o stati privati non disponibili localmente e la chiusura ordinaria del dedicato completo.
 - Il supporto binario copre le chiamate descritte. La ricompilazione di sorgenti storici può richiedere interventi. Restano i vincoli del catalogo a tipo generico cancellato, del protocollo v2 e dei metadati storici non rappresentabili nel formato PAL.
 - Nessun collegamento a server pubblici. Nessun rilascio o modifica del ramo principale.
+
+## Fase 15 · Ordine di registrazione e revisione del codice
+
+La lettura di un campo storico registrava tutti gli adattatori, compresi quelli senza listener. I callback storici venivano raggruppati nel punto del primo accesso. Bastava registrare uno stop per dare precedenza a un verificatore storico aggiunto molto più tardi. Un `CONSUME` storico poteva quindi precedere un `FAIL` moderno già registrato. Nella verifica aggiuntiva su `dca81e2` fallivano 27 controlli su 44, sei dei quali cambiavano la decisione finale.
+
+- `ClassicEvent` registra un adattatore sul corrispondente evento PAL per ogni iscrizione e rimuove il primo listener equivalente, come Player Animator. Le iscrizioni multiple esplicite rimangono distinte.
+- `ClassicClientEvents` e `ClassicServerEvents` mantengono gli invocatori storici. `ClientEmoteEvents` e `ServerEmoteEvents` creano la vista storica al primo listener che la richiede e la condividono entro la singola emissione, anche con listener moderni interposti. Le verifiche si fermano al primo risultato terminale secondo le convenzioni di ciascuna API.
+- [Prove indipendenti](checks/legacy-api/README.md) con `Mixed227` compilato contro 2.2.7 build 50 e `MixedOrder` contro Legacy.8. Sulla nuova build passano 44/44 controlli su sette eventi e tutti e sei i gruppi di `VerifyConsumer`. Confermati anche i due ordini di `VerifyEmotePlay`, i descrittori dei metodi server e l'estensione binaria moderna.
+- `VerifyModernSurface` ha ritrovato i 604 metodi e costruttori e i 129 campi pubblici o protetti analizzati nelle 123 classi del modulo Legacy.8. L'analisi considera le firme JVM e i metodi ereditati. Non esclude ambiguità dei sorgenti quando si passa un valore nullo senza tipo.
+- Il confronto delle istruzioni nel tick del client, nel tick e nel rendering del menu, nella ricerca e nell'esportazione non rileva elaborazioni aggiuntive. Unica normalizzazione, il titolo del menu già rinominato sulla base pubblica. Il catalogo moderno interno accede direttamente alle clip PAL. Il rilevamento della generazione del chiamante resta confinato alla richiesta ambigua della lista. Una richiesta esplicita della vista storica completa ha un costo di conversione.
+- Ricompilazione pulita e rimappatura riuscite con JDK 17. 34 test mirati superati senza casi saltati. `VerifyLifetime` ha rilevato il rilascio di 2.560 riferimenti deboli dopo 512 cicli. Nessun nuovo test di un'ora. Nessuna modifica alle restrizioni delle integrazioni o alla logica di rendering.
+
+## Fase 16 · Chiusura del dedicato
+
+Confronto fra 2.2.7 build 50 e la build di `dca81e2` con configurazione di laboratorio equivalente, nessun accesso di giocatori e salvataggio completato. A circa 5 e 65 secondi dal salvataggio l'unico thread applicativo non daemon residuo era un timer. La correlazione degli identificativi Java nei dump con gli eventi di creazione dei thread di Java Flight Recorder identifica in entrambi i casi un osservatore di configurazione di una dipendenza esterna. Il supervisore ha terminato entrambe le JVM. La diagnosi locale non indica una regressione di Emotecraft. Il backport non interviene sui thread delle altre mod.

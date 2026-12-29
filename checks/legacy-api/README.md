@@ -22,11 +22,11 @@ test providers against Legacy.8, then checks the consumer bytecode is unchanged.
 At runtime only the candidate supplies Emotecraft. The API providers and server
 configuration live in memory. The test reads the candidate's bundled library.
 
-Expect five `PASS` lines. The tests exercise external clips, forced playback, both old
+Expect six `PASS` lines. The tests exercise external clips, forced playback, both old
 pair descriptors, local and remote stop callbacks, verifier results and listener order,
 server library visibility, JSON loading, and typed client collections.
 In the 2.2.7 API `SUCCESS` continues verification and `CONSUME` ends it.
-The last check registers 2.2.7 play listeners that immediately call the stop APIs.
+The fifth check registers 2.2.7 play listeners that immediately call the stop APIs.
 The client fixture checks delivery of the callback and its null stop request.
 The server fixture runs the candidate's actual stream handling with a local peer.
 It must clear its tracker, send a stop to other players and a forced stop to the
@@ -36,6 +36,20 @@ An SLF4J warning about the missing logger provider is harmless.
 
 The two collection readers are separate, strongly typed callers. This check does
 not cover reflection or a single caller that references both animation APIs.
+
+## Mixed event listeners
+
+The sixth check uses a fresh class loader to isolate its event registries.
+It compiles Mixed227 against 2.2.7 and MixedOrder against Legacy.8.
+For play, stop and verification events on both sides, plus local stop, it
+registers a legacy, a modern and another legacy listener and checks dispatch
+order. It also checks duplicate subscriptions, removal of only the first
+equal listener, and removal of an absent listener.
+
+An earlier subscription to a different legacy event must leave verifier
+priority unchanged. In particular, a modern FAIL must run before a later
+legacy CONSUME. A legacy SUCCESS continues to the next verifier, while
+a modern SUCCESS ends verification.
 
 ## Optional object lifetime check
 
@@ -51,3 +65,21 @@ external clip, its PAL animation, a catalog, a catalog view and a packet view,
 then clears both owners. Expect 2,560 cleared weak references. A nonzero count
 requires investigation because JVMs may ignore explicit GC requests. This test
 covers reachability in the adapter and does not measure total game memory or FPS.
+
+## Legacy.8 binary surface and hot methods
+
+Use the two remapped Emotecraft JARs, JDK 17, ASM 9.6 and ASM Tree 9.6.
+On Windows, separate class path entries with a semicolon.
+
+```sh
+java -cp "$asm:$asmTree" VerifyModernSurface.java "$baseline" "$candidate"
+```
+
+The check looks for public and protected field and method descriptors, including
+constructors, and compares access flags. It allows methods inherited from the
+new server superclass. It re-encodes five methods in isolation to compare their
+instructions without constant pool indexes, debug information and stack maps.
+The only accepted string change is the published title rename in the menu.
+It covers the client playback tick, the menu tick and render methods, search
+rendering and export rendering. It does not evaluate generic source signatures,
+reflection, indirect callees or the behavior of third-party mixins.

@@ -58,7 +58,7 @@ sh ./gradlew --no-daemon --max-workers=2 clean build
 
 The build runs the unit tests. Test reports are in each module's `build/reports/tests/test/index.html`. The remapped, installable Legacy.8 archives are listed below.
 
-* `emotecraft/build/libs/emotecraft-backport-3.2.0-b.build.176-legacy.8.compat4.1+mc1.19.2.jar`
+* `emotecraft/build/libs/emotecraft-backport-3.2.0-b.build.176-legacy.8.compat4.1.final+mc1.19.2.jar`
 * `pal/build/libs/player-animation-library-legacy-1.1.13-legacy.8+mc1.19.2.jar`
 * `bend/build/libs/bendable-cuboids-legacy-2.0.1-legacy.8+mc1.19.2.jar`
 

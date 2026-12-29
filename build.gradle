@@ -38,7 +38,7 @@ subprojects {
     version = "${upstream[name]}-legacy.${legacy_revision}+mc${minecraft_version}"
     // Finalize this input before processResources snapshots it. Otherwise
     // incremental builds can reuse the previous fabric.mod.json in a new JAR.
-    if (name == 'emotecraft') version = version.toString().replace('+mc', '.compat4.1+mc')
+    if (name == 'emotecraft') version = version.toString().replace('+mc', '.compat4.1.final+mc')
     base.archivesName = archives[name] + '-legacy'
     repositories {
         mavenCentral()

@@ -3,18 +3,44 @@ package io.github.kosmx.emotes.api.events.server;
 import com.zigythebird.playeranimcore.animation.Animation;
 import com.zigythebird.playeranimcore.event.Event;
 import com.zigythebird.playeranimcore.event.EventResult;
+import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
+import io.github.kosmx.emotes.compat.ClassicClip;
+import io.github.kosmx.emotes.compat.ClassicEvent;
 
 import java.util.UUID;
 
 public final class ServerEmoteEvents implements ClassicServerEvents {
+
+    @FunctionalInterface
+    interface ClassicVerifier extends EmoteVerifier {
+        @Override dev.kosmx.playerAnim.core.impl.event.EventResult verify(KeyframeAnimation clip, UUID id);
+        @Override default EventResult verify(Animation animation, UUID id) {
+            return ClassicEvent.result(verify(ClassicClip.view(animation, 0), id));
+        }
+    }
+
+    @FunctionalInterface
+    interface ClassicPlay extends EmotePlayEvent {
+        @Override void onEmotePlay(KeyframeAnimation clip, UUID id);
+        @Override default void onEmotePlay(Animation animation, float tick, UUID id) {
+            onEmotePlay(ClassicClip.view(animation, tick), id);
+        }
+    }
 
     /**
      * Server verify emote if it can be streamed, or it has to be cancelled.
      * Return with {@link EventResult#PASS} if you allow it and {@link EventResult#FAIL} if you deny it.
      */
     public static final Event<EmoteVerifier> EMOTE_VERIFICATION = new Event<>(listeners -> (emote, userID) -> {
+        KeyframeAnimation view = null;
         for (EmoteVerifier listener : listeners) {
-            EventResult result = listener.verify(emote, userID);
+            EventResult result;
+            if (listener instanceof ClassicVerifier classic) {
+                if (view == null) view = ClassicClip.view(emote, 0);
+                result = ClassicEvent.result(classic.verify(view, userID));
+            } else {
+                result = listener.verify(emote, userID);
+            }
             if (result == EventResult.FAIL || result == EventResult.SUCCESS) {
                 return result;
             }
@@ -61,8 +87,14 @@ public final class ServerEmoteEvents implements ClassicServerEvents {
      * For checking and cancelling, use {@link ServerEmoteEvents#EMOTE_VERIFICATION}
      */
     public static final Event<EmotePlayEvent> EMOTE_PLAY = new Event<>(listeners -> (emote, tick, userID) -> {
+        KeyframeAnimation view = null;
         for (EmotePlayEvent listener : listeners) {
-            listener.onEmotePlay(emote, tick, userID);
+            if (listener instanceof ClassicPlay classic) {
+                if (view == null) view = ClassicClip.view(emote, tick);
+                classic.onEmotePlay(view, userID);
+            } else {
+                listener.onEmotePlay(emote, tick, userID);
+            }
         }
     });
 

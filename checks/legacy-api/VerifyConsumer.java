@@ -24,6 +24,7 @@ public final class VerifyConsumer {
         var classes = Files.createTempDirectory(Path.of("."), ".consumer-");
         try {
             compile(classes, "Consumer227.java", List.of(args[0], args[3]));
+            compile(classes, "Mixed227.java", List.of(args[0], args[3]));
             var consumer = classes.resolve("Consumer227.class");
             String fingerprint = hash(consumer);
             System.out.println("2.2.7 consumer SHA-256 " + fingerprint);
@@ -31,6 +32,7 @@ public final class VerifyConsumer {
             cp.add(classes.toString());
             cp.add(0, args[1]);
             compile(classes, "ModernFixture.java", cp);
+            compile(classes, "MixedOrder.java", cp);
             if (!hash(consumer).equals(fingerprint)) throw new AssertionError("Consumer changed");
 
             var services = new HashMap<String, URL>();
@@ -67,6 +69,9 @@ public final class VerifyConsumer {
                 }
                 System.out.println("Candidate SHA-256 " + hash(Path.of(args[2])));
                 loader.loadClass("ModernFixture").getMethod("run").invoke(null);
+            }
+            try (var loader = new URLClassLoader(urls, ClassLoader.getPlatformClassLoader())) {
+                loader.loadClass("MixedOrder").getMethod("run").invoke(null);
             }
         } finally {
             try (var paths = Files.walk(classes)) {

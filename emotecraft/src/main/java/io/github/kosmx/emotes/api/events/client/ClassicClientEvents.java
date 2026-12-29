@@ -5,11 +5,12 @@ import dev.kosmx.playerAnim.core.impl.event.Event;
 import dev.kosmx.playerAnim.core.impl.event.EventResult;
 import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
 import io.github.kosmx.emotes.compat.ClassicClip;
+import io.github.kosmx.emotes.compat.ClassicEvent;
 
 /**
  * JVM field lookup uses both name and descriptor. A modern caller links to
  * the declared PAL field, while an old caller finds this inherited field.
- * Initialization and forwarding start only on the first old field access.
+ * Forwarding starts on registration, never just by reading a field.
  */
 public interface ClassicClientEvents {
     Event<ClientEmoteEvents.EmotePlayEvent> EMOTE_PLAY = connect();
@@ -18,22 +19,19 @@ public interface ClassicClientEvents {
     Event<ClientEmoteEvents.LocalEmoteStopEvent> LOCAL_EMOTE_STOP = localStops();
 
     private static Event<ClientEmoteEvents.LocalEmoteStopEvent> localStops() {
-        var old = new Event<>(ClientEmoteEvents.LocalEmoteStopEvent.class,
-                listeners -> () -> listeners.forEach(ClientEmoteEvents.LocalEmoteStopEvent::onEmoteStop));
-        ClientEmoteEvents.LOCAL_EMOTE_STOP.register(() -> old.invoker().onEmoteStop());
-        return old;
+        return new ClassicEvent<>(ClientEmoteEvents.LocalEmoteStopEvent.class,
+                listeners -> () -> listeners.forEach(ClientEmoteEvents.LocalEmoteStopEvent::onEmoteStop),
+                ClientEmoteEvents.LOCAL_EMOTE_STOP, listener -> listener::onEmoteStop);
     }
 
     private static Event<ClientEmoteEvents.EmoteStopEvent> stops() {
-        var old = new Event<>(ClientEmoteEvents.EmoteStopEvent.class, listeners -> (clip, player) -> {
+        return new ClassicEvent<>(ClientEmoteEvents.EmoteStopEvent.class, listeners -> (clip, player) -> {
             for (var listener : listeners) listener.onEmoteStop(clip, player);
-        });
-        ClientEmoteEvents.EMOTE_STOP.register((clip, player) -> old.invoker().onEmoteStop(clip, player));
-        return old;
+        }, ClientEmoteEvents.EMOTE_STOP, listener -> listener::onEmoteStop);
     }
 
     private static Event<ClientEmoteEvents.EmoteVerifier> verification() {
-        var old = new Event<>(ClientEmoteEvents.EmoteVerifier.class, listeners -> (animation, id) -> {
+        return new ClassicEvent<>(ClientEmoteEvents.EmoteVerifier.class, listeners -> (animation, id) -> {
             KeyframeAnimation clip = null;
             for (var listener : listeners) {
                 if (clip == null) clip = ClassicClip.view(animation, 0);
@@ -43,21 +41,16 @@ public interface ClassicClientEvents {
                 if (result == EventResult.CONSUME) return com.zigythebird.playeranimcore.event.EventResult.SUCCESS;
             }
             return com.zigythebird.playeranimcore.event.EventResult.PASS;
-        });
-        ClientEmoteEvents.EMOTE_VERIFICATION.register((animation, id) -> old.invoker().verify(animation, id));
-        return old;
+        }, ClientEmoteEvents.EMOTE_VERIFICATION, listener -> (ClientEmoteEvents.ClassicVerifier) listener::verify);
     }
 
     private static Event<ClientEmoteEvents.EmotePlayEvent> connect() {
-        var classic = new Event<>(ClientEmoteEvents.EmotePlayEvent.class, listeners -> (animation, tick, id) -> {
+        return new ClassicEvent<>(ClientEmoteEvents.EmotePlayEvent.class, listeners -> (animation, tick, id) -> {
             KeyframeAnimation view = null;
             for (var listener : listeners) {
                 if (view == null) view = ClassicClip.view(animation, tick);
                 listener.onEmotePlay(view, id);
             }
-        });
-        ClientEmoteEvents.EMOTE_PLAY.register((animation, tick, id) ->
-                classic.invoker().onEmotePlay(animation, tick, id));
-        return classic;
+        }, ClientEmoteEvents.EMOTE_PLAY, listener -> (ClientEmoteEvents.ClassicPlay) listener::onEmotePlay);
     }
 }
