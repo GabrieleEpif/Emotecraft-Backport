@@ -19,4 +19,4 @@ UUID lookup bridge, and the inherited peer methods. It follows the Fabric server
 overrides to the entity-based calls and checks the remapped player field.
 
 All three groups must print `PASS`. A failure exits with a nonzero status.
-Mixin application and actual gameplay require a separate launch test.
+The [Fabric fixture](fixture/README.md) checks actual mixin application and cancellation during prelaunch.

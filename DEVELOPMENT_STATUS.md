@@ -53,10 +53,21 @@ La revisione di Compat2 ha individuato due firme protette di Legacy.8 che erano 
 
 La [verifica sul JAR rimappato](checks/server-hooks/README.md) ha superato tre gruppi di controlli. Ha seguito la registrazione del callback Fabric fino a `ServerCommands.register` e `EmoteCommands.install`, verificato i punti di iniezione storici e il ponte UUID, e seguito i metodi moderni fino alle chiamate con il giocatore effettivo. Il controllo negativo su Compat2 ha rilevato le firme moderne mancanti.
 
-Queste prove coprono codice e descrittori. L'esecuzione di una specifica iniezione durante una partita e la cancellazione effettiva dei comandi restano da verificare su Compat3-dev. I risultati della fase 1 si riferiscono a Compat2. I mixin che cercano un metodo moderno dichiarato direttamente nella classe concreta possono richiedere un adattamento perché i due metodi sono ora ereditati.
+I risultati della fase 1 si riferiscono a Compat2. I mixin che cercano un metodo moderno dichiarato direttamente nella classe concreta possono richiedere un adattamento perché i due metodi sono ora ereditati.
+
+## Fase 4 · Iniezioni sintetiche con Fabric
+
+La [prova indipendente](checks/server-hooks/fixture/README.md) usa un modulo di test separato dal JAR di produzione. Fabric Loader 0.16.0 ha applicato i mixin su Minecraft 1.19.2 con Compat3-dev, Fabric API 0.77.0, Player Animator 1.0.2 e PAL Legacy.8. Il processo di preavvio è terminato con codice 0 senza creare un mondo.
+
+| Controllo | Esito |
+|---|---|
+| Risoluzione di `@Shadow getPlayerNetworkInstance(Object)` | Mixin applicato senza errore di collegamento. |
+| `ServerCommands.register` | Un solo intervento. Il dispatcher Brigadier di prova è rimasto vuoto. |
+| `handleStreamEmote` e `streamEmote` | Un intervento ciascuno. L'annullamento ha impedito di raggiungere la ricerca dell'entità. |
+
+Il test usa selettori per nome, un'entità sintetica e un dispatcher isolato. Non simula una sessione di gioco. Il modulo di prova è escluso dalla build Gradle e va tenuto fuori dalle installazioni di gioco.
 
 ## Prossimi passi
 
 - Provare il collegamento di una sottoclasse già compilata con la Legacy.8 originale.
-- Verificare in isolamento il comportamento di mixin sintetici che annullano una richiesta o la registrazione dei comandi.
 - Estendere i test alle chiamate storiche ancora scoperte e valutare la conversione di clip esterne senza perdere i dati PAL. Mantenere separati i test indipendenti dalle prove che richiedono ambienti privati.
