@@ -4,7 +4,7 @@
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** Compat4 parte da `36aed6d`. La compilazione pulita ha superato 27 test mirati. Sono in corso le prove con applicazioni precompilate e in partita. Le sezioni precedenti descrivono le rispettive revisioni.
+**Stato attuale.** Compat4 parte da `36aed6d`. La compilazione pulita ha superato 27 test mirati. Verificati i programmi precompilati sia per 2.2.7 sia per Legacy.8. Prove in partita in corso. Le sezioni precedenti descrivono le rispettive revisioni.
 
 [Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
@@ -102,7 +102,14 @@ Il formato v2 non rappresenta tutte le caratteristiche PAL. Le espressioni dinam
 - La prima build incrementale aveva il nome corretto ma il descrittore Fabric di Compat3-dev. In `build.gradle` la versione viene ora fissata prima che Gradle registri gli input delle risorse. Verificato il descrittore della nuova build pulita e confrontato ogni elemento dei due archivi. Solo `fabric.mod.json` è cambiato. SHA-256 del JAR di Emotecraft verificato `74bdf3c5670dcb6515fcbcb3d07c22224782d2824b9a92812c58849c06a2cce6`.
 - JDK 17 e Gradle offline, rimappatura riuscita. Superati tutti i 27 casi di `ClassicApiTest`, `ClassicLinkTest`, `ClassicBuiltinsTest`, `ListenerContractTest`, `ServerStreamContractTest`, `EmotePlayTrackerTest` ed `EmoteFragmentsTest`, nessun caso saltato. Il vecchio launcher autonomo dei listener richiede anche Netty dopo l'introduzione delle viste complete.
 
+## Fase 8 · Collegamento binario sul JAR rimappato
+
+- [Test indipendente delle API](checks/legacy-api/README.md) con JDK 17 e `-Xverify:all`. `Consumer227` è compilato contro 2.2.7 build 50 e Player Animator 1.0.2. `ModernFixture` usa il backport Legacy.8 originale. L'impronta del programma storico resta invariata e in esecuzione l'unica implementazione di Emotecraft disponibile è Compat4.
+- Superati i cinque gruppi di `VerifyConsumer`. Coprono clip esterna e playback forzato, eventi di stop e verifica, librerie e lettura JSON, cataloghi tipizzati e arresto sincrono. Il provider client è sintetico. Il server esegue il codice di streaming del backport con una connessione in memoria.
+- Il caricatore isolato di `VerifyEmotePlay` falliva con `NoClassDefFoundError` per `Unpooled`. Aggiunte le due librerie Netty già presenti nel gioco. Confermato l'errore di collegamento atteso sul riferimento Legacy.8 e il successo su Compat4 in entrambi gli ordini di registrazione, con una sola chiamata per listener client e server.
+- `VerifyServerHooks` ha verificato la registrazione dei comandi, le firme legacy dichiarate e i metodi moderni ereditati. `VerifyExtension` ha eseguito l'estensione server compilata su Legacy.8, inclusi evento e inoltro. Nessun errore di collegamento nei 34 membri esaminati delle API eventi e del tracker. L'analisi statica non copre richiami costruiti dinamicamente.
+
 ## Prossimi passi
 
-- Aggiornare il launcher dei listener e documentare le verifiche di collegamento con programmi compilati separatamente.
+- Verificare che le viste storiche non trattengano clip dismesse dopo l'arresto.
 - Provare il JAR finale in partita, mantenendo separati i test indipendenti dalle prove che richiedono ambienti privati.

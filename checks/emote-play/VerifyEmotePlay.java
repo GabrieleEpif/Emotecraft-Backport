@@ -27,8 +27,8 @@ public final class VerifyEmotePlay {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 7) throw new IllegalArgumentException(
-                "Expected seven JARs in order: classic, baseline, candidate, animator, PAL, fastutil, Gson");
+        if (args.length != 9) throw new IllegalArgumentException(
+                "Expected classic, baseline, candidate, animator, PAL, fastutil, Gson, Netty buffer and common");
         Path[] jars = Arrays.stream(args).map(Path::of).toArray(Path[]::new);
         for (Path jar : jars) if (!Files.isRegularFile(jar)) throw new NoSuchFileException(jar.toString());
         Path classic = jars[0], baseline = jars[1], candidate = jars[2];
@@ -39,7 +39,7 @@ public final class VerifyEmotePlay {
             compile(classes, "PlayOrder.java", baseline, pal, classes);
             run("baseline", baseline, animator, pal, fastutil, gson, classes);
             for (String mode : List.of("legacy-first", "modern-first"))
-                run(mode, candidate, animator, pal, fastutil, gson, classes);
+                run(mode, candidate, animator, pal, fastutil, gson, jars[7], jars[8], classes);
         } finally {
             try (var paths = Files.walk(classes)) {
                 for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);

@@ -1,7 +1,7 @@
 # EMOTE_PLAY binary compatibility check
 
 Run this standalone check with JDK 17 from the directory containing the three Java files.
-Supply seven JARs in the following order. The check runs offline with no game or mod loader.
+Supply nine JARs in the following order. The check runs offline with no game or mod loader.
 
 | Argument | Artifact |
 | --- | --- |
@@ -12,11 +12,13 @@ Supply seven JARs in the following order. The check runs offline with no game or
 | 5 | Player Animation Library 1.1.13 Legacy.8 |
 | 6 | fastutil 8.5.6 |
 | 7 | Gson 2.8.9 |
+| 8 | Netty buffer 4.1.77.Final |
+| 9 | Netty common 4.1.77.Final |
 
 Substitute the file names or set the corresponding shell variables.
 
 ```sh
-java -Xverify:all VerifyEmotePlay.java "$classic" "$baseline" "$candidate" "$animator" "$pal" "$fastutil" "$gson"
+java -Xverify:all VerifyEmotePlay.java "$classic" "$baseline" "$candidate" "$animator" "$pal" "$fastutil" "$gson" "$nettyBuffer" "$nettyCommon"
 ```
 
 The launcher compiles the two-argument listener against 2.2.7 and the three-argument listener
