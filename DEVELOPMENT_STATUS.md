@@ -4,7 +4,7 @@
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** Compat4.1 prosegue da `36aed6d` attraverso Compat4. Superati 34 test mirati e i controlli binari con 2.2.7 e Legacy.8. Una clip esterna creata da una classe compilata per 2.2.7 è stata riprodotta e arrestata in Minecraft. La verifica con l'integrazione opzionale di movimento è parziale. I risultati di ciascuna fase si riferiscono alla versione indicata.
+**Stato attuale.** Compat4.1 prosegue da `36aed6d` attraverso Compat4. Superati i test mirati, i controlli binari, la partita con il profilo di gioco originale in copia e le prove a due client in ambiente indipendente. La verifica aggiuntiva con Art Of Motion è in corso. Il server dedicato richiede adattamenti di laboratorio. I risultati di ciascuna fase si riferiscono alla versione indicata.
 
 [Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
@@ -148,7 +148,29 @@ Prima della correzione, un client Compat4 ha avviato tutte le 11 emote integrate
 - Art Of Motion risultava attiva. In questa prima sessione non è stato osservato l'evento di attacco di Better Combat. Il processo è terminato con codice 0 ma la prova complessiva è parziale. Sono in corso controlli sull'interazione e sulle risorse attive.
 - In un banco di rete indipendente con Fabric e Better Combat, un client Compat4.1 ha inviato le 11 emote integrate e una personalizzata a un server 2.2.7 con un secondo client 2.2.7. L'osservatore ha ricevuto l'UUID corretto, riprodotto e fermato tutte e 12 le clip. Un solo avvio per richiesta su ciascuno dei tre partecipanti. Tre controlli di durata superati. Il banco non comprende le regole del profilo privato.
 
+## Fase 12 · Profilo di gioco, rete e riproducibilità
+
+**Partita locale con Compat4.1**. Sulla copia con gli altri JAR originali, le configurazioni di gioco, gli script, i quattro pacchetti di risorse attivi e i comandi da tastiera originali sono passati 93 controlli della sonda. Sono esclusi dati personali, servizi esterni e connessioni pubbliche. L'importazione personale è abilitata nella copia. Nessun errore di collegamento del backport osservato. Uscita 0.
+
+- Confermati ruota, libreria, file personalizzato, clip esterna creata con le classi 2.2.7, avvio e arresto dai due lati. La registrazione dei comandi risulta annullata sia nel dispatcher del server integrato sia nell'albero del client.
+- Inibizione attiva prima della richiesta e durante una danza. Nel primo caso il server non ha pubblicato l'avvio. Nel secondo la danza si è fermata anche sul server. Dopo la scadenza la riproduzione è tornata disponibile.
+- Salita a cavallo mediante interazione a mano vuota, stessa cavalcatura confermata da entrambi i lati. La ruota ha rifiutato la richiesta in sella. Dopo la discesa, avvio e stop regolari. Il rifiuto della ruota da solo non prova il filtro di un server dedicato.
+- Con la stessa spada e recupero completo, il clic su un blocco ha attivato lo scavo senza attacco. In aria è stato rilevato un evento di attacco di Better Combat. Il confronto spiega perché un clic non è una prova sufficiente dell'evento.
+
+**Rete indipendente**. In ogni riga il mittente usa Compat4.1. Ogni prova di riproduzione ha controllato l'UUID, un singolo avvio per partecipante e lo stop dell'osservatore. I tre controlli temporali includono la riproduzione oltre il primo ciclo di due danze.
+
+| Server | Osservatore | Integrate | Personalizzata | Durata |
+|---|---|---|---|---|
+| 2.2.7 | 2.2.7 | 11/11 | 1/1 | 3/3 |
+| 2.2.7 | Compat4.1 | 11/11 | 1/1 | 3/3 |
+| Compat4.1 | 2.2.7 | 11/11 | 1/1 | 3/3 |
+| Compat4.1 | Compat4.1 | 11/11 | 1/1 | 3/3 |
+
+**Server dedicato di laboratorio**. Con le integrazioni di gioco, Compat4.1 è arrivata a fine avvio con il comando annullato. Verifica senza giocatori. La distribuzione client completa non si avvia invariata come server. Tre componenti dipendenti dal client o da un servizio esterno sono assenti sul dedicato, che usa dipendenze aggiuntive e un adattamento per un campo mancante di una mod terza. Un errore di introspezione di una classe client nello scripting è presente anche con 2.2.7. Non è stato eseguito il collaudo a due giocatori con i vincoli del profilo privato.
+
+**Ricompilazione da archivio Git**. I tre moduli sono stati ricostruiti separatamente dall'archivio di `77f235f`. Emotecraft è identico byte per byte al JAR di `e59dfe7`. Nelle dipendenze le 223 classi di PAL e le 30 di Bendable Cuboids sono identiche a Legacy.8. Differiscono solo il nome visualizzato e i titoli di tre documenti.
+
 ## Prossimi passi
 
-- Completare il controllo del combattimento, della cavalcatura e delle combinazioni di protocollo ancora da provare.
-- Verificare separatamente il caricamento del server dedicato di laboratorio con Compat4.1.
+- Completare il controllo aggiuntivo di Art Of Motion con selezione delle risorse e bersaglio dell'attacco verificati.
+- Registrare i risultati nel verso di invio storico e i limiti residui della convalida su server.
