@@ -1,7 +1,12 @@
 # Compatibilità con le API storiche di Emotecraft
 
 **Sperimentale · Compat3-dev · 29 dicembre 2026**
+
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
+
+**Stato attuale.** Compat3-dev ha superato la compilazione, i test mirati sulle estensioni server, la verifica sul JAR rimappato e le iniezioni sintetiche in Fabric. Una sottoclasse compilata con Legacy.8 è tornata a funzionare senza ricompilazione. La verifica in partita della nuova revisione rimane aperta.
+
+[Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
 ## Fase 1 · Codice e verifiche di Compat2
 
@@ -67,7 +72,18 @@ La [prova indipendente](checks/server-hooks/fixture/README.md) usa un modulo di 
 
 Il test usa selettori per nome, un'entità sintetica e un dispatcher isolato. Non simula una sessione di gioco. Il modulo di prova è escluso dalla build Gradle e va tenuto fuori dalle installazioni di gioco.
 
+## Fase 5 · Estensione server precompilata
+
+Il [test di una sottoclasse esterna](checks/server-hooks/extension/README.md) compila `PeerExtension` con il JAR originale di Legacy.8 dopo averne controllato l'impronta. Il candidato entra nel classpath solo durante l'esecuzione, al posto della versione originale. I due confronti usano bytecode identico per l'estensione.
+
+| Versione caricata | Risultato |
+|---|---|
+| Compat2 | La richiesta fallisce con `AbstractMethodError` su `playerEntity`. La vecchia sottoclasse non implementava questo metodo aggiunto in seguito. |
+| Compat3-dev | Passano la ricezione del pacchetto, le due ridefinizioni con le chiamate a `super`, un solo evento e un solo invio. Il tracker conserva l'oggetto PAL originale e il listener riceve il tick 3,25. |
+
+La correzione della fase 3 consente alla sottoclasse di continuare a lavorare con la connessione. Il percorso Fabric mantiene i controlli che richiedono l'entità. Questa verifica riguarda il contratto di una sottoclasse Java. Non garantisce l'accesso tramite reflection a metodi ereditati se il chiamante usa `getDeclaredMethod`.
+
 ## Prossimi passi
 
-- Provare il collegamento di una sottoclasse già compilata con la Legacy.8 originale.
+- Verificare in partita la nuova revisione dei metodi server prima di considerare stabile Compat3-dev. I risultati precedenti di Compat2 non certificano la nuova build.
 - Estendere i test alle chiamate storiche ancora scoperte e valutare la conversione di clip esterne senza perdere i dati PAL. Mantenere separati i test indipendenti dalle prove che richiedono ambienti privati.
