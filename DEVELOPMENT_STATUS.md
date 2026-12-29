@@ -4,7 +4,7 @@
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** Compat4.1 prosegue da `36aed6d` attraverso Compat4. Superati 34 test mirati e i controlli binari con 2.2.7 e Legacy.8. In corso le prove in partita sulla revisione corretta. I risultati di ciascuna fase si riferiscono alla versione indicata.
+**Stato attuale.** Compat4.1 prosegue da `36aed6d` attraverso Compat4. Superati 34 test mirati e i controlli binari con 2.2.7 e Legacy.8. Una clip esterna creata da una classe compilata per 2.2.7 è stata riprodotta e arrestata in Minecraft. La verifica con l'integrazione opzionale di movimento è parziale. I risultati di ciascuna fase si riferiscono alla versione indicata.
 
 [Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
@@ -141,7 +141,14 @@ Compilazione pulita e rimappatura riuscite. **34 test su 34** superati senza cas
 
 Prima della correzione, un client Compat4 ha avviato tutte le 11 emote integrate con UUID corrispondenti e le ha fermate su un server locale 2.2.7 build 50. Il server di prova richiedeva adattamenti per dipendenze esterne e per l'accesso locale. Una regola di accesso indipendente impediva il secondo utente sulla stessa macchina. Il test misura la comunicazione client-server con un singolo giocatore.
 
+## Fase 11 · Clip esterna in partita e osservatore 2.2.7
+
+- Con il codice di `e59dfe7`, menu e mondo locale raggiunti con le mod di gioco originali e Art Of Motion aggiunta alla copia. Ruota aperta usando il tasto del profilo. Libreria, importazione di un file JSON sintetico, riproduzione, stop, inibizione e successiva ripresa verificati.
+- Un chiamante compilato separatamente contro 2.2.7 ha creato una `KeyframeAnimation` assente dal catalogo e ha invocato `playEmote(KeyframeAnimation)`. Confermati lo stesso UUID sul client e sul server integrato, un solo evento di avvio server e arresto su entrambi i lati con la firma storica.
+- Art Of Motion risultava attiva. In questa prima sessione non è stato osservato l'evento di attacco di Better Combat. Il processo è terminato con codice 0 ma la prova complessiva è parziale. Sono in corso controlli sull'interazione e sulle risorse attive.
+- In un banco di rete indipendente con Fabric e Better Combat, un client Compat4.1 ha inviato le 11 emote integrate e una personalizzata a un server 2.2.7 con un secondo client 2.2.7. L'osservatore ha ricevuto l'UUID corretto, riprodotto e fermato tutte e 12 le clip. Un solo avvio per richiesta su ciascuno dei tre partecipanti. Tre controlli di durata superati. Il banco non comprende le regole del profilo privato.
+
 ## Prossimi passi
 
-- Verificare Compat4.1 in gioco con una clip creata direttamente da un programma compilato contro 2.2.7 e con l'integrazione opzionale di movimento.
-- Provare separatamente il trasporto fra due client indipendenti.
+- Completare il controllo del combattimento, della cavalcatura e delle combinazioni di protocollo ancora da provare.
+- Verificare separatamente il caricamento del server dedicato di laboratorio con Compat4.1.

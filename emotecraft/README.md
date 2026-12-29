@@ -22,7 +22,7 @@ The backport adapts the modern menus, preview rendering, importers, server synch
 
 Use Minecraft Java Edition **1.19.2**, a 64-bit **Java 17** runtime, Fabric Loader 0.16.0 or a compatible later version, and Fabric API for 1.19.2. Close the game or stop the server. Place the appropriate release JARs in `mods`. Remove older copies of the same mod first.
 
-Required on the client and on a supporting dedicated server — Fabric API and Player Animation Library Backport. For the latter the minimum declared version is 1.1.13-legacy.1. Use the matching Legacy.8 release. Install only one implementation with the `emotecraft` ID.
+This branch requires Fabric API, Player Animator 1.0.2 and Player Animation Library Backport on the client and on a server running this build. The minimum declared version of Player Animation Library is 1.1.13-legacy.1. Use the matching Legacy.8 build. Install only one implementation with the `emotecraft` ID.
 
 Bendable Cuboids Backport is recommended on clients for articulated limbs. Mod Menu and Searchables offer optional client integrations. Fabric Permissions API v0 is optional for server permissions. NoteBlockLib 3.4.0 is bundled.
 

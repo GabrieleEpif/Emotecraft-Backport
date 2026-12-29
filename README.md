@@ -62,7 +62,7 @@ The build runs the unit tests. Test reports are in each module's `build/reports/
 * `pal/build/libs/player-animation-library-legacy-1.1.13-legacy.8+mc1.19.2.jar`
 * `bend/build/libs/bendable-cuboids-legacy-2.0.1-legacy.8+mc1.19.2.jar`
 
-Use these files directly, excluding files ending in `-sources.jar`. Verify SHA-256 against the manifest supplied with the corresponding release. The wrapper, build scripts, pinned versions and Git line-ending rules are part of the reproducible source snapshot. [Dependency sources](dependencies) accompany the embedded libraries.
+Use these files directly, excluding files ending in `-sources.jar`. For this experimental branch, compare the remapped Emotecraft JAR with the SHA-256 recorded for the tested revision in [Development status](DEVELOPMENT_STATUS.md). The wrapper, build scripts, pinned versions and Git line-ending rules are part of the reproducible source snapshot. [Dependency sources](dependencies) accompany the embedded libraries.
 
 For the installable files alone use `sh ./gradlew --no-daemon clean :emotecraft:remapJar :pal:remapJar :bend:remapJar` or the same tasks with `.\gradlew.bat` on Windows. Build from the complete repository. Individual module directories share the root build scripts.
 
