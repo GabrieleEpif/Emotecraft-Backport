@@ -4,7 +4,7 @@
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** La revisione finale `d9d8a0c` corregge l'ordine dei callback misti rispetto a `dca81e2`. Il JAR ha eseguito una clip esterna e i callback storici in una partita locale con il profilo di gioco originale in copia. La fase 17 riporta i risultati delle misure. I dati delle fasi 1-14 si riferiscono alle build precedenti. Il collaudo con due utenti autorizzati sul server di prova originale resta aperto.
+**Stato attuale.** Compat4.1 final è pronta per il collaudo privato. Il codice di `d9d8a0c` corregge l’ordine dei listener misti rispetto a `dca81e2`. Verificati in locale un’animazione esterna con il profilo originale in copia, le integrazioni sul dedicato senza utenti e 20 scambi fra due client su rete indipendente. Le fasi 15–18 distinguono questi risultati dai test delle build precedenti. Il collaudo con due utenti autorizzati sul server di prova originale resta aperto.
 
 **Installazione.** Sostituire la sola implementazione di Emotecraft con `emotecraft-backport-3.2.0-b.build.176-legacy.8.compat4.1.final+mc1.19.2.jar`. Usare `player-animation-library-legacy-1.1.13-legacy.8+mc1.19.2.jar` su entrambi i lati e `bendable-cuboids-legacy-2.0.1-legacy.8+mc1.19.2.jar` solo sul client. Mantenere Player Animator 1.0.2 e Fabric API. Le due librerie di animazione hanno identificatori distinti. Evitare duplicati.
 
@@ -252,3 +252,27 @@ Sul profilo completo, con la finestra in primo piano per entrambe le versioni, l
 Dopo la misura in partita sul profilo completo, lo stesso codice compilato contro 2.2.7 ha eseguito una seconda clip esterna su entrambe le versioni. Al decimo tick identità coincidenti su client e tracker, un avvio per lato. Dopo lo stop, nessuna clip attiva e un arresto per lato. Le cinque sessioni di misura si sono chiuse con codice 0.
 
 Sono state aggiunte anche quattro verifiche di identità della vista storica per avvio e verifica client e server. Due listener storici separati da uno moderno ricevono lo stesso oggetto entro la singola emissione. Superate sul JAR della revisione `d9d8a0c`.
+
+## Fase 18 · Conferma sul dedicato, rete mista e pacchetto di collaudo
+
+Il JAR finale è quello del commit `d9d8a0c`. Sul dedicato di laboratorio con le integrazioni di gioco, senza utenti collegati, sono presenti tutte e quattro le iniezioni attese. Il comando `/emotes` resta assente sia nella registrazione di prova sia nel dispatcher del server avviato. La prova verifica il caricamento e la cancellazione del comando. Per verificare gli effetti delle restrizioni su giocatori con ruoli differenti occorrono due postazioni autorizzate.
+
+Il mondo è stato salvato. Anche con il JAR finale, a circa 5 e 65 secondi dal salvataggio, l’unico thread applicativo non daemon residuo era il timer dell’osservatore di configurazione di una dipendenza esterna. L’identificativo coincide con l’avvio registrato da Java Flight Recorder. È lo stesso risultato ottenuto con la 2.2.7 build 50 e la precedente Compat4.1. Il supervisore ha terminato il processo residuo dopo la seconda misura. La chiusura spontanea della JVM resta un problema nell’ambiente provato. Non è stato aggiunto alcun meccanismo per forzarla nel backport.
+
+Su un **secondo dedicato indipendente** con Compat4.1 final, due client hanno alternato i ruoli con emote di serie. L’ambiente di rete comprendeva le librerie richieste e l’integrazione di combattimento, senza le restrizioni del profilo privato.
+
+| Mittente | Osservatore | Avvio e arresto |
+|---|---|---:|
+| Compat4.1 final | 2.2.7 build 50 | 11/11 |
+| 2.2.7 build 50 | Compat4.1 final | 9/9 |
+
+Per ciascuno scambio sono stati controllati il mittente, l’identità della clip sul server e sui client, lo stop remoto e lo stato inattivo finale. Gli ascoltatori sul backport erano, nell’ordine, uno moderno, uno compilato contro 2.2.7 e un secondo moderno. In 89 gruppi di eventi si sono osservate 267 chiamate, una per iscrizione e nell’ordine previsto.
+
+- Server, 20 `EMOTE_PLAY` e 20 `EMOTE_STOP_BY_USER`.
+- Client, 20 `EMOTE_PLAY`, 11 `LOCAL_EMOTE_STOP`, 9 `EMOTE_VERIFICATION` e 9 `EMOTE_STOP`.
+
+Le verifiche osservate in rete hanno restituito `PASS`. Il percorso di serie non ha invocato `EMOTE_VERIFICATION` sul server. L’ordine dei veti server è coperto dai test indipendenti della fase 15. La prova di rete misura eventi e stato, senza confrontare i fotogrammi. I due client e questo dedicato sono usciti con codice 0. Al termine di entrambe le prove tutte le porte locali coinvolte erano libere.
+
+Una seconda compilazione da un archivio pulito del commit pubblico `d9d8a0c` ha riprodotto byte per byte i tre JAR. Rispetto alla candidata di `dca81e2` le differenze interne al JAR di Emotecraft sono limitate alle classi degli eventi e alla versione nel descrittore Fabric. Nessun cambio di identificatore, protocollo, restrizioni o librerie distribuite.
+
+**Decisione.** Pacchetto pronto per il collaudo privato. Per le interazioni verificate non occorrono modifiche né ricompilazioni del componente preesistente. Restano da verificare sulla distribuzione originale l’accesso e la riconnessione di due utenti indipendenti, i ruoli, le restrizioni in sella e durante la riproduzione, la sincronizzazione delle clip personalizzate e la chiusura del processo sul sistema effettivo.
