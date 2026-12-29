@@ -1,6 +1,6 @@
 # Emotecraft Backport
 
-> **Experimental Compat4 for Player Animator 1.0.2** - [Development status](DEVELOPMENT_STATUS.md).
+> **Experimental Compat4.1 for Player Animator 1.0.2** - [Development status](DEVELOPMENT_STATUS.md).
 > Use the Emotecraft JAR from this branch in place of the old Emotecraft 2.2.7 build 50 or the standard Backport JAR.
 > Keep the original Player Animator 1.0.2 alongside the separate Legacy.8 PAL and Bendable Cuboids backports.
 > The compatibility layer supports external Player Animator clips, event listeners, stop calls and selected server hooks. This variant does not implement every 2.2.7 API.
@@ -38,7 +38,7 @@ For a curated server library, set `"restrictToServerEmotes": true` on the server
 
 ## Building from source
 
-Build the current commit on dev/legacy-api-compatibility to test Compat4. The original legacy.8 tag predates this work.
+Build the current commit on dev/legacy-api-compatibility to test Compat4.1. The original legacy.8 tag predates this work.
 
 Use a JDK 17 installation with `JAVA_HOME` set to its root. The included Gradle 8.7 wrapper selects Fabric Loom 1.6.12. The first build needs network access to the repositories listed in [settings.gradle](settings.gradle) and [build.gradle](build.gradle), including Fabric, Maven Central, Modrinth, KosmX and TerraformersMC. A separate Gradle installation is unnecessary.
 
@@ -58,7 +58,7 @@ sh ./gradlew --no-daemon --max-workers=2 clean build
 
 The build runs the unit tests. Test reports are in each module's `build/reports/tests/test/index.html`. The remapped, installable Legacy.8 archives are listed below.
 
-* `emotecraft/build/libs/emotecraft-backport-3.2.0-b.build.176-legacy.8.compat4+mc1.19.2.jar`
+* `emotecraft/build/libs/emotecraft-backport-3.2.0-b.build.176-legacy.8.compat4.1+mc1.19.2.jar`
 * `pal/build/libs/player-animation-library-legacy-1.1.13-legacy.8+mc1.19.2.jar`
 * `bend/build/libs/bendable-cuboids-legacy-2.0.1-legacy.8+mc1.19.2.jar`
 

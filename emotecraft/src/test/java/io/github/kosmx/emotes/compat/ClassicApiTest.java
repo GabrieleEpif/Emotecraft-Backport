@@ -5,7 +5,11 @@ import dev.kosmx.playerAnim.core.data.AnimationFormat;
 import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
 import dev.kosmx.playerAnim.core.util.Ease;
 import io.github.kosmx.emotes.api.events.server.ServerEmoteAPI;
+import io.github.kosmx.emotes.common.network.objects.EmoteDataPacket;
+import io.github.kosmx.emotes.common.network.objects.NetData;
+import io.github.kosmx.emotes.common.network.objects.NewAnimPacket;
 import io.github.kosmx.emotes.server.network.EmotePlayTracker;
+import io.netty.buffer.Unpooled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -142,5 +146,76 @@ class ClassicApiTest {
         assertTrue(again.nsfw);
         assertEquals(old.returnToTick, again.returnToTick);
         assertEquals(old.stopTick, again.stopTick);
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {true, false})
+    void editsToACopiedViewDoNotRevertToThePreviousClip(boolean newId) {
+        var first = ClassicClip.source(external(false)).animation();
+        var view = ClassicClip.view(first, 4.25f);
+        var builder = view.mutableCopy();
+        var id = newId ? new UUID(8, 77) : ID;
+        builder.setUuid(id);
+        builder.head.pitch.addKeyFrame(25, 0.6f, Ease.LINEAR);
+        var edited = builder.build();
+        var current = ClassicClip.source(edited);
+        assertNotSame(first, current.animation());
+        assertEquals(id, current.animation().uuid());
+        assertEquals(0, current.tick());
+        check(edited.getPart("head").pitch, ClassicClip.view(current.animation(), 0).getPart("head").pitch);
+        assertSame(first, ClassicClip.source(view).animation());
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {true, false})
+    void modernRelayKeepsTheLastKeyForHistoricalListeners(boolean easeBefore) {
+        var original = external(easeBefore);
+        var packet = new NewAnimPacket();
+        var send = new NetData();
+        send.tick = 2.5f;
+        send.emoteData = ClassicClip.source(original).animation();
+        var receive = new NetData();
+        var bytes = Unpooled.buffer();
+        try {
+            packet.write(bytes, send, packet.getVer());
+            packet.read(bytes, receive, packet.getVer());
+            assertFalse(bytes.isReadable());
+            assertEquals(2.5f, receive.tick);
+            var view = ClassicClip.view(receive.emoteData, receive.tick);
+            assertEquals(ID, view.getUuid());
+            assertEquals(easeBefore, view.isEasingBefore);
+            check(original.getPart("head").pitch, view.getPart("head").pitch);
+        } finally {
+            bytes.release();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(ints = {0, 1, 6})
+    void v2ForwardingPreservesDistinctLoopHeaders(int restart) throws Exception {
+        var builder = external(true).mutableCopy();
+        builder.returnTick = restart;
+        builder.nsfw = true;
+        var original = builder.build();
+        var packet = new EmoteDataPacket();
+        var send = new NetData();
+        send.tick = 3;
+        send.emoteData = ClassicClip.source(original).animation();
+        var receive = new NetData();
+        var bytes = Unpooled.buffer();
+        try {
+            bytes.writeZero(7).skipBytes(7);
+            packet.write(bytes, send, (byte) 2);
+            packet.read(bytes, receive, (byte) 2);
+            assertTrue(receive.valid);
+            assertFalse(bytes.isReadable());
+            assertEquals(3, receive.tick);
+            packet.write(bytes, receive, (byte) 2);
+            assertEquals(3, bytes.readInt());
+            var old = dev.kosmx.playerAnim.core.data.AnimationBinary.read(bytes.nioBuffer(), 2);
+            assertEquals(original.getUuid(), old.getUuid());
+            assertEquals(original.stopTick, old.stopTick);
+            assertEquals(restart, old.returnToTick);
+            assertTrue(old.nsfw);
+        } finally {
+            bytes.release();
+        }
     }
 }

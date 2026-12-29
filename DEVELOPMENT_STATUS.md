@@ -1,10 +1,10 @@
 # Compatibilità con le API storiche di Emotecraft
 
-**Sperimentale · Compat4 · 29 dicembre 2026**
+**Sperimentale · Compat4.1 · 29 dicembre 2026**
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** Compat4 parte da `36aed6d`. Superati 27 test mirati, le prove binarie con 2.2.7 e Legacy.8 e una partita locale con server integrato. In corso le verifiche di interoperabilità su server dedicato e con un'estensione opzionale. Le sezioni precedenti descrivono le rispettive revisioni.
+**Stato attuale.** Compat4.1 prosegue da `36aed6d` attraverso Compat4. Superati 34 test mirati e i controlli binari con 2.2.7 e Legacy.8. In corso le prove in partita sulla revisione corretta. I risultati di ciascuna fase si riferiscono alla versione indicata.
 
 [Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
@@ -123,7 +123,25 @@ La prova è stata eseguita sul JAR della fase 7 in una copia privata con le altr
 
 Il test di riuso e quello di raggiungibilità non misurano il frame rate. Il conteggio degli eventi nella partita e quello degli invii nel test indipendente non costituiscono una misura globale del traffico di rete.
 
+## Fase 10 · Copie modificate e ritrasmissione in Compat4.1
+
+Prima della correzione, cinque dei nuovi casi di `ClassicApiTest` fallivano. Le due copie modificate riutilizzavano la clip non modificata. In tre inoltri storici un arresto al tick 42 veniva letto come 41. Le modifiche restano in Emotecraft Backport.
+
+| Classe | Modifica |
+|---|---|
+| `ClassicClip` | L'associazione all'originale PAL e al tick vale solo per la vista restituita. Una copia costruita con `mutableCopy()` viene convertita con i propri dati anche se mantiene lo stesso UUID. |
+| `EmoteDataPacket` e `ClassicClip` | Dopo la normale lettura e validazione del pacchetto v2 si conservano i tempi validi di stop e ripresa e il flag relativo al contenuto. Verificato l'inoltro al lettore 2.2.7 con punti di ripresa 0, 1 e 6 e un offset nel buffer. |
+| `NewAnimPacket` | Dopo la lettura PAL, rende esplicito il valore predefinito dell'interpolazione per clip Player Animator. Il lettore storico conserva l'ultimo fotogramma dopo il passaggio moderno. Verificate entrambe le direzioni di interpolazione e il tick frazionario. |
+
+Il formato PAL v5 non distingue tutti i valori storici di ripresa e non contiene il flag storico o lo stop separato dei loop. Questi metadati possono quindi andare persi se il percorso include il formato moderno. Nessuna estensione del protocollo o pacchetto aggiuntivo. Player Animator, PAL e Bendable Cuboids sono invariati.
+
+Compilazione pulita e rimappatura riuscite. **34 test su 34** superati senza casi saltati. Sul JAR `999ab5391ffbca3a60552a2f38f6299f3cf1208bab51a0fd102cc7b9082cc0d7` sono passati `VerifyConsumer`, `VerifyEmotePlay`, `VerifyServerHooks`, `VerifyExtension` e `VerifyLifetime`. Rilasciati tutti i 2.560 riferimenti deboli del controllo.
+
+### Prova dedicata della revisione precedente
+
+Prima della correzione, un client Compat4 ha avviato tutte le 11 emote integrate con UUID corrispondenti e le ha fermate su un server locale 2.2.7 build 50. Il server di prova richiedeva adattamenti per dipendenze esterne e per l'accesso locale. Una regola di accesso indipendente impediva il secondo utente sulla stessa macchina. Il test misura la comunicazione client-server con un singolo giocatore.
+
 ## Prossimi passi
 
-- Verificare la riproduzione diretta da un programma 2.2.7 in Minecraft e l'integrazione opzionale di movimento.
-- Distinguere le prove con server dedicato di laboratorio dai risultati ottenuti sul profilo client con server integrato.
+- Verificare Compat4.1 in gioco con una clip creata direttamente da un programma compilato contro 2.2.7 e con l'integrazione opzionale di movimento.
+- Provare separatamente il trasporto fra due client indipendenti.

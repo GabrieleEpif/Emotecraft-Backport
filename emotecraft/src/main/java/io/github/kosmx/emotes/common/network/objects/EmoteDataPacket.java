@@ -24,7 +24,7 @@ public class EmoteDataPacket extends AbstractNetworkPacket {
     @Override
     public void read(ByteBuf buf, NetData config, byte version) throws IOException {
         config.tick = buf.readInt();
-        config.emoteData = LegacyAnimationBinary.read(buf, version);
+        config.emoteData = ClassicClip.readLegacy(buf, version);
         config.valid = true; // The PAL reader applied AnimationLimits.check.
     }
 
