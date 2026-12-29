@@ -2,6 +2,10 @@
 
 [Emotecraft 3.2.0 build 176](https://github.com/KosmX/emotes/tree/7c590e20f293014770baa6d4ec40c88bea69d2b8) by KosmX and dima_dencep. The original Fabric credits name Kale Ko, ZigyTheBird and BoBkiNN as contributors. Thanks also to the [contributors and translators](https://github.com/KosmX/emotes/graphs/contributors). Upstream copyright and authorship remain with the respective rights holders. This is Vorian's unofficial modification for Minecraft 1.19.2 Fabric and Java 17, made on 22–27 December 2026. No upstream endorsement is implied. See CHANGELOG.md and BACKPORT.md for changes.
 
+## Compatibility build, 29 December 2026
+
+Vorian adapted the backport for selected historical API descriptors. Player Animator 1.0.2 by KosmX (MIT) is a separate dependency. Its [upstream sources](https://github.com/KosmX/minecraftPlayerAnimator) and [Emotecraft 2.2.7 build 50](https://github.com/KosmX/emotes/tree/83e39c695c0599b1ce4330b5d15792e8ef953a1b) identify the interfaces. No external mod binary or implementation of the old animation library is bundled in this build. Preserve the GPL and other notices below.
+
 ## Terms
 
 The [source license](https://github.com/KosmX/emotes/blob/7c590e20f293014770baa6d4ec40c88bea69d2b8/LICENSE) is GNU GPL v3. This fork follows the [Modrinth declaration](https://modrinth.com/mod/emotecraft) of GPL-3.0-or-later. See LICENSE and [KosmX's explanation](https://github.com/KosmX/emotes/pull/491). Keep attribution, change dates, license and warranty notices. For online binary distribution provide equivalent no-charge access to the complete corresponding source, including required build scripts, with clear directions next to the file. The program comes without warranty as detailed in LICENSE.

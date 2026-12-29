@@ -93,7 +93,7 @@ public final class EmotecraftFabricMod implements ModInitializer {
             if (peer != null) {
                 peer.upload.clear();
                 peer.player = after;
-                peer.tracker.setPlayedEmote(null, false);
+                peer.tracker.setPlayedEmote(null, false, 0);
             }
         });
         EntityTrackingEvents.START_TRACKING.register((entity, observer) -> {
@@ -166,6 +166,14 @@ public final class EmotecraftFabricMod implements ModInitializer {
             } finally {
                 buf.release();
             }
+        }
+
+        @Override protected ServerPlayerEntity playerEntity(Peer peer) { return peer.player; }
+
+        @Override protected Peer getPlayerNetworkInstance(Object player) {
+            if (!(player instanceof ServerPlayerEntity entity)) return null;
+            Peer peer = connections.get(entity.getUuid());
+            return peer != null && peer.player == entity ? peer : null;
         }
 
         @Override protected UUID getUUIDFromPlayer(Peer peer) { return peer.player.getUuid(); }

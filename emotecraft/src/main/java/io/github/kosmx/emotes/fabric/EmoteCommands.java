@@ -18,7 +18,7 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import static net.minecraft.server.command.CommandManager.*;
 
-final class EmoteCommands {
+public final class EmoteCommands {
     static Animation find(Collection<Animation> list, String name) throws CommandSyntaxException {
         for (var animation : list) {
             if (animation.uuid().toString().equalsIgnoreCase(name) || animation.getNameOrId().equalsIgnoreCase(name))
@@ -53,8 +53,11 @@ final class EmoteCommands {
     }
 
     static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
-                dispatcher.register(literal("emotes")
+        CommandRegistrationCallback.EVENT.register(io.github.kosmx.emotes.arch.ServerCommands::register);
+    }
+
+    public static void install(com.mojang.brigadier.CommandDispatcher<ServerCommandSource> dispatcher) {
+        dispatcher.register(literal("emotes")
                         .then(literal("play").then(argument("emote", StringArgumentType.string())
                                 .suggests((ctx, builder) -> suggest(available(ctx.getSource()), builder))
                                 .executes(c -> play(c.getSource(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c,"emote"), false))
@@ -68,6 +71,6 @@ final class EmoteCommands {
                                 .then(argument("avatar", EntityArgumentType.player()).requires(IPermissionService.INSTANCE.require("emotes.stop.player", 1))
                                         .executes(c -> play(c.getSource(), EntityArgumentType.getPlayer(c,"avatar"), null, false))))
                         .then(literal("reload").requires(s -> s.getServer().isDedicated() && IPermissionService.INSTANCE.check(s, "emotes.reload", 3))
-                                .executes(c -> EmotecraftFabricMod.reloadLibrary(c.getSource().getServer())))));
+                                .executes(c -> EmotecraftFabricMod.reloadLibrary(c.getSource().getServer()))));
     }
 }

@@ -15,7 +15,7 @@ import java.util.UUID;
 /*
  * It won't be public until a success read.....
  */
-public final class NetData {
+public final class NetData extends io.github.kosmx.emotes.compat.ClassicPayload {
     /**
      * 0 - none, invalid
      * 1 - stream emote

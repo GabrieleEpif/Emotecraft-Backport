@@ -11,7 +11,14 @@ public abstract class ClientEmoteAPI implements IEmotecraftService {
      * Stop play an emote.
      */
     public static boolean stopEmote() {
-        return ClientEmoteAPI.playEmote(null);
+        return ClientEmoteAPI.playEmote(null, 0);
+    }
+
+    /** Legacy stop calls pass a null clip. */
+    public static boolean playEmote(@Nullable dev.kosmx.playerAnim.core.data.KeyframeAnimation clip) {
+        if (clip == null) return stopEmote();
+        var view = io.github.kosmx.emotes.compat.ClassicClip.source(clip);
+        return playEmote(view.animation(), view.tick());
     }
 
     /**

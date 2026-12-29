@@ -6,7 +6,7 @@ import com.zigythebird.playeranimcore.event.EventResult;
 
 import java.util.UUID;
 
-public final class ServerEmoteEvents {
+public final class ServerEmoteEvents implements ClassicServerEvents {
 
     /**
      * Server verify emote if it can be streamed, or it has to be cancelled.
@@ -67,6 +67,12 @@ public final class ServerEmoteEvents {
          * @param userID User ID
          */
         void onEmotePlay(Animation emoteData, float tick, UUID userID);
+
+        // A 2.2.7 lambda implements this exact descriptor. The PAL SAM stays unchanged.
+        default void onEmotePlay(dev.kosmx.playerAnim.core.data.KeyframeAnimation clip, UUID userID) {
+            var view = io.github.kosmx.emotes.compat.ClassicClip.source(clip);
+            onEmotePlay(view.animation(), view.tick(), userID);
+        }
     }
 
     public static final Event<EmoteStopEvent> EMOTE_STOP_BY_USER = new Event<>(listeners -> (emoteID, userID) -> {

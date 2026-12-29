@@ -27,7 +27,7 @@ class EmotePlayTrackerTest {
         clock.set(102 * 50_000_000L);
         assertEquals(17F, tracker.getPlayedEmote().right());
         assertTrue(tracker.isForced());
-        tracker.setPlayedEmote(null, false);
+        tracker.setPlayedEmote(null, false, 0);
         assertFalse(tracker.isForced());
         assertNull(tracker.getPlayedEmote());
     }

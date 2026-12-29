@@ -9,6 +9,16 @@ import java.util.UUID;
 
 public abstract class ServerEmoteAPI implements IEmotecraftService {
 
+    /** Legacy stop calls pass a null clip. */
+    public static void setPlayerPlayingEmote(UUID player, @Nullable dev.kosmx.playerAnim.core.data.KeyframeAnimation clip) {
+        if (clip == null) {
+            setPlayerPlayingEmote(player, null, 0);
+            return;
+        }
+        var view = io.github.kosmx.emotes.compat.ClassicClip.source(clip);
+        setPlayerPlayingEmote(player, view.animation(), view.tick());
+    }
+
     /**
      * Set the player to play emote.
      * Supply with null to stop played emote

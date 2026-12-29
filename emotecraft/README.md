@@ -1,8 +1,14 @@
 # Emotecraft Backport
 
+> **Experimental Compat2 for Player Animator 1.0.2** - [Development status](../DEVELOPMENT_STATUS.md).
+> Use the Emotecraft JAR from this branch in place of the old Emotecraft 2.2.7 build 50 or the standard Backport JAR.
+> Keep the original Player Animator 1.0.2 alongside the separate Legacy.8 PAL and Bendable Cuboids backports.
+> Compat2 supports the old play listeners, stop calls and server hooks listed in the module changelog. This variant does not implement every 2.2.7 API.
+> On the legacy v2 network path, Backflip, Twerk and Club Penguin Dance use smaller maximum displacements. Club Penguin Dance also uses fewer samples. Other clips and modern PAL playback retain their original data. Custom clips must still meet the receiving player's validation limits.
+
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
-Vorian is responsible for this unofficial backport. [Contact the maintainer through the project issue form](https://github.com/GabrieleEpif/Emotecraft-Legacy/issues/new). Please omit personal data, account information and private server details from public reports.
+Vorian is responsible for this unofficial backport. [Contact the maintainer through the project issue form](https://github.com/GabrieleEpif/Emotecraft-Backport/issues/new). Please omit personal data, account information and private server details from public reports.
 
 **Unofficial backport maintained by Vorian.** Based on [Emotecraft 3.2.0 build 176](https://github.com/KosmX/emotes/tree/7c590e20f293014770baa6d4ec40c88bea69d2b8) for Minecraft 1.21.11 by KosmX and dima_dencep, with Kale Ko, ZigyTheBird, BoBkiNN, translators and other contributors. [Original project on CurseForge](https://www.curseforge.com/minecraft/mc-mods/emotecraft). This project is independent and claims no affiliation with or endorsement by the original team.
 

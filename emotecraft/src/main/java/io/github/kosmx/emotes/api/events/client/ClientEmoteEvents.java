@@ -11,7 +11,7 @@ import java.util.UUID;
  * This API will be used on logical CLIENT SIDE
  * Server-side events are in {@link io.github.kosmx.emotes.api.events.server.ServerEmoteEvents}
  */
-public final class ClientEmoteEvents {
+public final class ClientEmoteEvents implements ClassicClientEvents {
 
     /**
      * Client verify emote if it can be played, or it has to be cancelled.<br>
@@ -70,6 +70,12 @@ public final class ClientEmoteEvents {
          * @param userID User ID
          */
         void onEmotePlay(Animation emoteData, float tick, UUID userID);
+
+        // A 2.2.7 lambda implements this exact descriptor. The PAL SAM stays unchanged.
+        default void onEmotePlay(dev.kosmx.playerAnim.core.data.KeyframeAnimation clip, UUID userID) {
+            var view = io.github.kosmx.emotes.compat.ClassicClip.source(clip);
+            onEmotePlay(view.animation(), view.tick(), userID);
+        }
     }
 
     /**

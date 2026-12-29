@@ -3,7 +3,7 @@ package io.github.kosmx.emotes.server.network;
 
 import com.zigythebird.playeranimcore.animation.Animation;
 import com.zigythebird.playeranimcore.event.EventResult;
-import io.github.kosmx.emotes.api.events.server.ServerEmoteAPI;
+import io.github.kosmx.emotes.api.proxy.INetworkInstance;
 import io.github.kosmx.emotes.api.events.server.ServerEmoteEvents;
 import io.github.kosmx.emotes.api.proxy.AbstractNetworkInstance;
 import io.github.kosmx.emotes.common.CommonData;
@@ -23,14 +23,29 @@ import java.util.UUID;
 /**
  * This will be used for modded servers
  */
-public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> extends ServerEmoteAPI {
+public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> extends ClassicLookup<P> {
     protected boolean doValidate() {
         return Serializer.getConfig().validateEmote.get();
     }
 
     protected abstract UUID getUUIDFromPlayer(P player);
 
-    protected abstract P getPlayerFromUUID(UUID player);
+    @Override protected abstract P getPlayerFromUUID(UUID player);
+
+    // Keep the 2.2.7 mixin targets at the entity boundary. A Peer is not a
+    // PlayerEntity and would silently skip mount and effect restrictions.
+    protected abstract Object playerEntity(P peer);
+    protected abstract P getPlayerNetworkInstance(Object player);
+
+    protected UUID getUUIDFromPlayer(Object player) {
+        return getUUIDFromPlayer(getPlayerNetworkInstance(player));
+    }
+
+    protected void sendForPlayer(NetData data, Object player, UUID id) {
+        P source = getPlayerNetworkInstance(player);
+        P target = getPlayerFromUUID(id);
+        if (source != null && target != null) sendForPlayer(data, source, target);
+    }
 
     public void receiveMessage(ByteBuf bytes, P instance) throws IOException {
         receiveMessage(new EmotePacket(bytes, PacketBound.SERVER), instance);
@@ -48,7 +63,8 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
                 instance.presenceResponse();
                 break;
             case STREAM:
-                handleStreamEmote(packet.data, instance);
+                packet.data.prepareClassicView(packet.data.emoteData, packet.data.tick);
+                handleStreamEmote(packet.data, playerEntity(instance), instance);
                 break;
             case UNKNOWN:
             default:
@@ -63,7 +79,9 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
      * @throws IOException probably not
      */
     @SuppressWarnings("ConstantConditions")
-    protected void handleStreamEmote(NetData data, P instance) throws IOException {
+    protected void handleStreamEmote(NetData data, Object player, INetworkInstance sender) throws IOException {
+        P instance = getPlayerNetworkInstance(player);
+        if (instance == null || sender != instance) return;
         if (Serializer.getConfig().restrictToServerEmotes.get()) {
             if (instance.getEmoteTracker().isForced() || data.emoteData == null) return;
             var id = data.emoteData.uuid();
@@ -93,7 +111,7 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
             CommonData.LOGGER.warn("Player {} is disobeying force play flag and tried to override it", instance);
             return;
         }
-        streamEmote(data, instance, false, true);
+        startStream(data, instance, false, true);
     }
 
     /**
@@ -101,7 +119,15 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
      * @param data   data
      * @param player source player
      */
-    protected void streamEmote(NetData data, P player, boolean isForced, boolean isFromPlayer) {
+    private void startStream(NetData data, P player, boolean isForced, boolean isFromPlayer) {
+        // The server may just have replaced the request with its own authorized clip.
+        data.prepareClassicView(data.emoteData, data.tick);
+        streamEmote(data, playerEntity(player), isForced, isFromPlayer);
+    }
+
+    protected void streamEmote(NetData data, Object entity, boolean isForced, boolean isFromPlayer) {
+        P player = getPlayerNetworkInstance(entity);
+        if (player == null) return;
         player.getEmoteTracker().setPlayedEmote(data.emoteData, isForced, data.tick);
         ServerEmoteEvents.EMOTE_PLAY.invoker().onEmotePlay(data.emoteData, data.tick, getUUIDFromPlayer(player));
         data.isForced = isForced;
@@ -119,7 +145,7 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
         Pair<Animation, Float> emote = player.getEmoteTracker().getPlayedEmote();
         if (originalMessage != null && emote != null && (player.getEmoteTracker().isForced()
                 || !emote.left().uuid().equals(originalMessage.stopEmoteID))) return;
-        player.getEmoteTracker().setPlayedEmote(null, false);
+        player.getEmoteTracker().setPlayedEmote(null, false, 0);
         if (emote != null) {
             ServerEmoteEvents.EMOTE_STOP_BY_USER.invoker().onStopEmote(emote.left().uuid(), getUUIDFromPlayer(player));
             NetData data = new EmotePacket.Builder().configureToSendStop(emote.left().uuid(), getUUIDFromPlayer(player)).build().data;
@@ -149,7 +175,7 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
                     .configureEmoteTick(tick)
                     .build();
 
-            streamEmote(packet.data, getPlayerFromUUID(player), isForced, false);
+            startStream(packet.data, getPlayerFromUUID(player), isForced, false);
         } else {
             stopEmote(getPlayerFromUUID(player), null);
         }
@@ -220,6 +246,6 @@ public abstract class AbstractServerEmotePlay<P extends IServerNetworkInstance> 
      */
     @SuppressWarnings("rawtypes")
     public static AbstractServerEmotePlay getInstance() {
-        return (AbstractServerEmotePlay) ServerEmoteAPI.INSTANCE;
+        return (AbstractServerEmotePlay) INSTANCE;
     }
 }

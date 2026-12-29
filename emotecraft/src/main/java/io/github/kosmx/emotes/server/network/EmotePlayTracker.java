@@ -21,6 +21,16 @@ public class EmotePlayTracker {
      * Set the currently played emote.
      * @param data Emote, null if stop playing
      */
+    /** Injected tracker updates must keep the original PAL instance and fractional tick. */
+    public void setPlayedEmote(@Nullable dev.kosmx.playerAnim.core.data.KeyframeAnimation clip, boolean forced) {
+        if (clip == null) {
+            setPlayedEmote(null, false, 0);
+            return;
+        }
+        var view = io.github.kosmx.emotes.compat.ClassicClip.source(clip);
+        setPlayedEmote(view.animation(), forced, view.tick());
+    }
+
     public void setPlayedEmote(@Nullable Animation data, boolean isForced) {
         setPlayedEmote(data, isForced, 0);
     }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "emotecraft",
   "version": "${version}",
-  "name": "Emotecraft Backport",
+  "name": "Emotecraft Backport (2.2.7 compatibility)",
   "description": "Unofficial backport of Emotecraft for Minecraft 1.19.2 Fabric, originally developed by KosmX and dima_dencep. Backported and maintained by Vorian.",
   "authors": [
     "KosmX",
@@ -22,6 +22,7 @@
     "minecraft": "1.19.2",
     "java": ">=17",
     "fabric-api": "*",
+    "player-animator": "1.0.2",
     "player_animation_library": ">=1.1.13-legacy.1"
   },
   "suggests": {

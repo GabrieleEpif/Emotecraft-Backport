@@ -1,8 +1,13 @@
 # Emotecraft Backport
 
+> **Experimental Compat2 for Player Animator 1.0.2** - [Development status](DEVELOPMENT_STATUS.md).
+> Use the Emotecraft JAR from this branch in place of the old Emotecraft 2.2.7 build 50 or the standard Backport JAR.
+> Keep the original Player Animator 1.0.2 alongside the separate Legacy.8 PAL and Bendable Cuboids backports.
+> Support is limited to the old play listeners, stop calls and server hooks listed in the module changelog. This variant does not implement every 2.2.7 API.
+
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
-Vorian is responsible for this unofficial backport. [Contact the maintainer through the project issue form](https://github.com/GabrieleEpif/Emotecraft-Legacy/issues/new). Please omit personal data, account information and private server details from public reports.
+Vorian is responsible for this unofficial backport. [Contact the maintainer through the project issue form](https://github.com/GabrieleEpif/Emotecraft-Backport/issues/new). Please omit personal data, account information and private server details from public reports.
 
 **An unofficial backport for Minecraft Java Edition 1.19.2 on Fabric, maintained by Vorian.**
 
@@ -20,10 +25,10 @@ The eleven built-in animations keep their original names and credits. The [publi
 
 1. Close the game or stop the dedicated server. Back up your existing JARs, `config/emotecraft.json` and emote folders.
 2. Use **Minecraft 1.19.2**, a **64-bit Java 17** runtime, [Fabric Loader](https://fabricmc.net/use/installer/) 0.16.0 or a compatible later release, and [Fabric API](https://modrinth.com/mod/fabric-api) for 1.19.2. The reference build uses Fabric API 0.77.0+1.19.2.
-3. On the client place the three matching release JARs in `mods`. On a dedicated server install Emotecraft and Player Animation Library alongside Fabric API. Leave Bendable Cuboids on the client.
+3. Use this branch's Emotecraft JAR with the separate Player Animator 1.0.2 and Player Animation Library Backport on both client and dedicated server. Add Bendable Cuboids Backport on the client.
 4. Launch once to create the configuration. Open Minecraft's Controls screen to check the Emotecraft key bindings. Built-in emotes are available by default.
 
-When upgrading to this edition of Legacy.8, replace all three components together. Remove the older Emotecraft implementation when migrating from 2.2.7. Avoid duplicate mod IDs. The historical Player Animator library used by some other mods has a separate ID and may still be required by them. JOML and NoteBlockLib are already embedded. Never put source archives in `mods`.
+Keep exactly one Emotecraft implementation. Replace Emotecraft 2.2.7 or the standard Backport when testing this branch. Player Animator and Player Animation Library have distinct mod IDs and are both required. JOML and NoteBlockLib are embedded. Keep source archives out of the mods folder.
 
 ## Personal emotes and servers
 
@@ -33,7 +38,7 @@ For a curated server library, set `"restrictToServerEmotes": true` on the server
 
 ## Building from source
 
-To reproduce the original Legacy.8 JARs, check out the [`legacy.8` tag](https://github.com/GabrieleEpif/Emotecraft-Legacy/tree/legacy.8) before building. The `main` branch uses the new Backport display names. Mod IDs and archive filenames stay the same.
+Build the current commit on dev/legacy-api-compatibility to test Compat2. The original legacy.8 tag predates this work.
 
 Use a JDK 17 installation with `JAVA_HOME` set to its root. The included Gradle 8.7 wrapper selects Fabric Loom 1.6.12. The first build needs network access to the repositories listed in [settings.gradle](settings.gradle) and [build.gradle](build.gradle), including Fabric, Maven Central, Modrinth, KosmX and TerraformersMC. A separate Gradle installation is unnecessary.
 
@@ -53,7 +58,7 @@ sh ./gradlew --no-daemon --max-workers=2 clean build
 
 The build runs the unit tests. Test reports are in each module's `build/reports/tests/test/index.html`. The remapped, installable Legacy.8 archives are listed below.
 
-* `emotecraft/build/libs/emotecraft-legacy-3.2.0-b.build.176-legacy.8+mc1.19.2.jar`
+* `emotecraft/build/libs/emotecraft-backport-3.2.0-b.build.176-legacy.8.compat2+mc1.19.2.jar`
 * `pal/build/libs/player-animation-library-legacy-1.1.13-legacy.8+mc1.19.2.jar`
 * `bend/build/libs/bendable-cuboids-legacy-2.0.1-legacy.8+mc1.19.2.jar`
 
