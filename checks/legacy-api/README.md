@@ -50,6 +50,8 @@ An earlier subscription to a different legacy event must leave verifier
 priority unchanged. In particular, a modern FAIL must run before a later
 legacy CONSUME. A legacy SUCCESS continues to the next verifier, while
 a modern SUCCESS ends verification.
+Two old listeners separated by a modern listener must receive the very same
+converted clip for each play or verification event, on both sides.
 
 ## Optional object lifetime check
 

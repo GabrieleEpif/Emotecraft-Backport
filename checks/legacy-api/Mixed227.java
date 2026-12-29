@@ -7,6 +7,7 @@ import java.util.*;
 // Compile only against 2.2.7. Reuse the same object on repeated registration.
 final class Mixed227 {
     static final List<String> calls = new ArrayList<>();
+    static final List<Object> views = new ArrayList<>();
     record Subscription(Runnable subscribe, Runnable unsubscribe) {
         void add() { subscribe.run(); }
         void remove() { unsubscribe.run(); }
@@ -18,16 +19,18 @@ final class Mixed227 {
 
     static Subscription listener(String channel, String tag, String result) {
         return switch (channel) {
-            case "client-play" -> bind(ClientEmoteEvents.EMOTE_PLAY, (a, p) -> calls.add(tag));
-            case "server-play" -> bind(ServerEmoteEvents.EMOTE_PLAY, (a, p) -> calls.add(tag));
+            case "client-play" -> bind(ClientEmoteEvents.EMOTE_PLAY, (a, p) -> { views.add(a); calls.add(tag); });
+            case "server-play" -> bind(ServerEmoteEvents.EMOTE_PLAY, (a, p) -> { views.add(a); calls.add(tag); });
             case "client-stop" -> bind(ClientEmoteEvents.EMOTE_STOP, (a, p) -> calls.add(tag));
             case "server-stop" -> bind(ServerEmoteEvents.EMOTE_STOP_BY_USER, (a, p) -> calls.add(tag));
             case "local-stop" -> bind(ClientEmoteEvents.LOCAL_EMOTE_STOP, () -> calls.add(tag));
             case "client-verify" -> bind(ClientEmoteEvents.EMOTE_VERIFICATION, (a, p) -> {
+                views.add(a);
                 calls.add(tag);
                 return EventResult.valueOf(result);
             });
             case "server-verify" -> bind(ServerEmoteEvents.EMOTE_VERIFICATION, (a, p) -> {
+                views.add(a);
                 calls.add(tag);
                 return EventResult.valueOf(result);
             });

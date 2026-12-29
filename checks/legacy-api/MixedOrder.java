@@ -33,6 +33,7 @@ public final class MixedOrder {
 
     private static void expect(String channel, EventResult expected, String... calls) {
         Mixed227.calls.clear();
+        Mixed227.views.clear();
         EventResult actual = EventResult.PASS;
         switch (channel) {
             case "client-play" -> ClientEmoteEvents.EMOTE_PLAY.invoker().onEmotePlay(CLIP, 3.25f, PLAYER);
@@ -56,6 +57,11 @@ public final class MixedOrder {
         b.add();
         c.add();
         expect(channel, EventResult.PASS, "A", "B", "C");
+        if (channel.endsWith("-play") || channel.endsWith("-verify")) {
+            var views = Mixed227.views;
+            if (views.size() != 2 || views.get(0) == null || views.get(0) != views.get(1))
+                errors.add(channel + " must share a single legacy view across a modern listener");
+        }
         c.remove();
         a.add();
         expect(channel, EventResult.PASS, "A", "B", "A");

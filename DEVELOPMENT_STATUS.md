@@ -4,7 +4,7 @@
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** La revisione finale parte da `dca81e2` e corregge l'ordine dei callback misti. Sono passati i 34 test mirati, le prove binarie e i nuovi controlli sulle interazioni fra listener. I dati delle fasi 1-14 si riferiscono alle build precedenti. Il collaudo con due utenti autorizzati sul server di prova originale resta aperto.
+**Stato attuale.** La revisione finale `d9d8a0c` corregge l'ordine dei callback misti rispetto a `dca81e2`. Il JAR ha eseguito una clip esterna e i callback storici in una partita locale con il profilo di gioco originale in copia. La fase 17 riporta i risultati delle misure. I dati delle fasi 1-14 si riferiscono alle build precedenti. Il collaudo con due utenti autorizzati sul server di prova originale resta aperto.
 
 **Installazione.** Sostituire la sola implementazione di Emotecraft con `emotecraft-backport-3.2.0-b.build.176-legacy.8.compat4.1.final+mc1.19.2.jar`. Usare `player-animation-library-legacy-1.1.13-legacy.8+mc1.19.2.jar` su entrambi i lati e `bendable-cuboids-legacy-2.0.1-legacy.8+mc1.19.2.jar` solo sul client. Mantenere Player Animator 1.0.2 e Fabric API. Le due librerie di animazione hanno identificatori distinti. Evitare duplicati.
 
@@ -226,3 +226,29 @@ La lettura di un campo storico registrava tutti gli adattatori, compresi quelli 
 ## Fase 16 · Chiusura del dedicato
 
 Confronto fra 2.2.7 build 50 e la build di `dca81e2` con configurazione di laboratorio equivalente, nessun accesso di giocatori e salvataggio completato. A circa 5 e 65 secondi dal salvataggio l'unico thread applicativo non daemon residuo era un timer. La correlazione degli identificativi Java nei dump con gli eventi di creazione dei thread di Java Flight Recorder identifica in entrambi i casi un osservatore di configurazione di una dipendenza esterna. Il supervisore ha terminato entrambe le JVM. La diagnosi locale non indica una regressione di Emotecraft. Il backport non interviene sui thread delle altre mod.
+
+## Fase 17 · Prestazioni locali e programma precompilato in gioco
+
+Minecraft 1.19.2 con server integrato, Java 17, G1, heap da 256 a 4.900 MiB, quattro processori logici visibili alla JVM. Finestra 936 × 704, VSync disattivato, frequenza senza limite, distanza grafica 4 chunk e simulazione 5. Ogni versione usa un nuovo processo, una copia dello stesso mondo per profilo, la stessa visuale frontale e un’animazione sintetica di testa e braccio in ciclo di 60 tick.
+
+Dopo il caricamento e 22 secondi di riscaldamento con la clip attiva, due finestre da 12 secondi distanziate di 2 secondi. Gli FPS sono il numero di intervalli diviso il tempo misurato. Mediana e 95° percentile descrivono gli intervalli fra due eventi di fine rendering del mondo. Un p95 più basso indica una durata minore per il 95% dei frame del campione.
+
+Le allocazioni misurate da ThreadMXBean riguardano il thread di rendering nel suo insieme. La colonna heap indica minimo e massimo di quattro letture dell’intera JVM ai bordi delle finestre. Non misura la memoria trattenuta dalla sola mod o il picco assoluto e risente della fase di garbage collection. I due profili sono confrontabili solo al loro interno.
+
+Il profilo ridotto comprende Fabric API, Player Animator 1.0.2, Cloth Config e le dipendenze proprie delle build. Il profilo completo usa la copia delle mod di gioco originali e delle risorse attive, con una sonda client esterna e i servizi di rete esterni esclusi. L'estensione opzionale di movimento non è stata aggiunta. Legacy.8 è stata misurata solo nel profilo ridotto perché mancano le firme storiche richieste da quello completo.
+
+| Profilo | Emotecraft | FPS | Mediana ms | p95 ms | KiB/frame | MiB/s | Heap MiB |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Ridotto | 2.2.7 b50 | 1109,75 | 0,844 | 1,212 | 333,87 | 361,83 | 1125-2918 |
+| Ridotto | Legacy.8 | 1770,02 | 0,533 | 0,699 | 155,79 | 269,29 | 984-2614 |
+| Ridotto | Compat4.1 final | 1771,84 | 0,538 | 0,650 | 157,62 | 272,73 | 969-2627 |
+| Completo | 2.2.7 b50 | 746,27 | 1,263 | 1,651 | 499,12 | 363,75 | 2729-3497 |
+| Completo | Compat4.1 final | 1022,38 | 0,927 | 1,156 | 313,15 | 312,66 | 3054-4169 |
+
+In ambiente ridotto la finestra era in primo piano per Legacy.8 e Compat4.1 final e in secondo piano per 2.2.7. Il confronto più diretto è quindi fra le due versioni del backport. L’andamento dei campioni non evidenzia un calo sistematico degli FPS. Le allocazioni per frame sono aumentate dell’1,17% rispetto a Legacy.8. La mediana è salita di 0,005 ms, il p95 è sceso di 0,049 ms. La durata limitata delle prove non consente di attribuire piccoli scarti alla sola retrocompatibilità.
+
+Sul profilo completo, con la finestra in primo piano per entrambe le versioni, la differenza osservata rispetto a 2.2.7 è stata di +37,0% negli FPS e -37,3% nei KiB allocati per frame. Il p95 è sceso da 1,651 a 1,156 ms. L’heap campionato era invece più alto con Compat4.1 final, fino a 4.169 MiB contro 3.497 MiB nei quattro punti di misura. Queste letture non bastano a dimostrare né una perdita di memoria né un risparmio di memoria residente. Un solo processo per versione e profilo, su una sola macchina. I risultati riguardano la scena misurata e non prevedono le prestazioni sul server originale.
+
+Dopo la misura in partita sul profilo completo, lo stesso codice compilato contro 2.2.7 ha eseguito una seconda clip esterna su entrambe le versioni. Al decimo tick identità coincidenti su client e tracker, un avvio per lato. Dopo lo stop, nessuna clip attiva e un arresto per lato. Le cinque sessioni di misura si sono chiuse con codice 0.
+
+Sono state aggiunte anche quattro verifiche di identità della vista storica per avvio e verifica client e server. Due listener storici separati da uno moderno ricevono lo stesso oggetto entro la singola emissione. Superate sul JAR della revisione `d9d8a0c`.
