@@ -29,8 +29,20 @@ La ricompilazione di sorgenti 2.2.7 può richiedere modifiche. Un `null` senza t
 - `ClassicBuiltinsTest` controlla la scrittura v2, la ritrasmissione da un server moderno, i punti di ripresa dei cicli, le altre versioni del formato e le collisioni di UUID. Il pacchetto di Club Penguin Dance passa da 49.375 a 32.086 byte. Il limite di invio calcolato è 32.701 byte.
 - Sul percorso v2 il salto di Backflip arriva a un blocco e alcune pose delle danze hanno spostamenti minori. Le emote personalizzate rimangono soggette ai limiti del destinatario.
 
-### Prossimi passi
+## Fase 2 · Verifica indipendente dei listener
 
-- Rendere eseguibile dal repository la verifica dei consumer precompilati, con controllo negativo sulla versione precedente.
+Il [test di collegamento binario](checks/emote-play/README.md) compila `LegacyListener` con la 2.2.7 e `PlayOrder` con la Legacy.8 originale. Il candidato non compare nei classpath di compilazione. `VerifyEmotePlay` carica poi gli stessi file compilati con una sola implementazione alla volta. Servono JDK 17 e le dipendenze pubbliche indicate nelle istruzioni. Il test usa UUID sintetici.
+
+| Prova | Risultato su client e server |
+|---|---|
+| Legacy.8 originale | Errore atteso `NoSuchFieldError` su `EMOTE_PLAY` per il listener storico. Il moderno resta attivo. |
+| Compat2 con primo accesso legacy | Superata. Una chiamata legacy, poi una moderna. |
+| Compat2 con primo accesso moderno | Superata. Una chiamata moderna, poi una legacy. |
+
+Il controllo verifica anche la rimozione dei listener, l'identità di giocatore e clip, il tick frazionario moderno e l'assenza di modifiche ai metadati. Usando volutamente Legacy.8 al posto del candidato la verifica fallisce. Questo distingue una regressione reale dal controllo negativo atteso.
+
+## Prossimi passi
+
 - Verificare in isolamento i punti di iniezione e la cancellazione dei comandi dopo la rimappatura. La presenza dei descrittori da sola non garantisce la compatibilità di ogni mixin.
+- Controllare le sottoclassi server compilate con Legacy.8. La fase 1 ha cambiato le firme protette di `handleStreamEmote` e `streamEmote` per riaprire i punti di iniezione storici.
 - Estendere i test alle chiamate storiche ancora scoperte e valutare la conversione di clip esterne senza perdere i dati PAL. Mantenere separati i test indipendenti dalle prove che richiedono ambienti privati.
