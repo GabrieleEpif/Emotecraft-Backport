@@ -36,3 +36,18 @@ An SLF4J warning about the missing logger provider is harmless.
 
 The two collection readers are separate, strongly typed callers. This check does
 not cover reflection or a single caller that references both animation APIs.
+
+## Optional object lifetime check
+
+Run in a separate JDK 17 process with Serial GC and explicit collection enabled.
+On Windows, use semicolons as class path separators.
+
+```sh
+java -Xmx80m -XX:+UseSerialGC -Xverify:all -cp "$candidate:$animator:$pal:$fastutil:$gson:$nettyBuffer:$nettyCommon:$slf4j" VerifyLifetime.java
+```
+
+The test holds a tracker and a packet across 512 cycles. Each cycle creates a new
+external clip, its PAL animation, a catalog, a catalog view and a packet view,
+then clears both owners. Expect 2,560 cleared weak references. A nonzero count
+requires investigation because JVMs may ignore explicit GC requests. This test
+covers reachability in the adapter and does not measure total game memory or FPS.

@@ -4,7 +4,7 @@
 
 Il ramo `dev/legacy-api-compatibility` parte dal commit pubblico `45698bc` di Emotecraft Backport per Fabric 1.19.2 e Java 17. L'obiettivo è consentire a mod già compilate per Emotecraft 2.2.7 build 50 di continuare a usare eventi, arresto e integrazioni server senza ricompilarle. La copertura delle API è parziale.
 
-**Stato attuale.** Compat4 parte da `36aed6d`. La compilazione pulita ha superato 27 test mirati. Verificati i programmi precompilati sia per 2.2.7 sia per Legacy.8. Prove in partita in corso. Le sezioni precedenti descrivono le rispettive revisioni.
+**Stato attuale.** Compat4 parte da `36aed6d`. Superati 27 test mirati, le prove binarie con 2.2.7 e Legacy.8 e una partita locale con server integrato. In corso le verifiche di interoperabilità su server dedicato e con un'estensione opzionale. Le sezioni precedenti descrivono le rispettive revisioni.
 
 [Cronologia del ramo](https://github.com/GabrieleEpif/Emotecraft-Backport/commits/dev/legacy-api-compatibility/) · [Listener](checks/emote-play/README.md) · [Metodi server](checks/server-hooks/README.md) · [Mixin sintetici](checks/server-hooks/fixture/README.md) · [Estensione precompilata](checks/server-hooks/extension/README.md)
 
@@ -109,7 +109,21 @@ Il formato v2 non rappresenta tutte le caratteristiche PAL. Le espressioni dinam
 - Il caricatore isolato di `VerifyEmotePlay` falliva con `NoClassDefFoundError` per `Unpooled`. Aggiunte le due librerie Netty già presenti nel gioco. Confermato l'errore di collegamento atteso sul riferimento Legacy.8 e il successo su Compat4 in entrambi gli ordini di registrazione, con una sola chiamata per listener client e server.
 - `VerifyServerHooks` ha verificato la registrazione dei comandi, le firme legacy dichiarate e i metodi moderni ereditati. `VerifyExtension` ha eseguito l'estensione server compilata su Legacy.8, inclusi evento e inoltro. Nessun errore di collegamento nei 34 membri esaminati delle API eventi e del tracker. L'analisi statica non copre richiami costruiti dinamicamente.
 
+## Fase 9 · Partita con server integrato e durata degli oggetti
+
+La prova è stata eseguita sul JAR della fase 7 in una copia privata con le altre mod invariate, configurazioni locali rigenerate, servizi esterni esclusi e una sonda di prova. Il materiale del profilo rimane privato. Minecraft ha raggiunto il menu, creato il mondo, negoziato il protocollo e terminato con codice 0. Nessun crash o errore di collegamento attribuibile al backport nella sessione.
+
+| Prova | Risultato osservato |
+|---|---|
+| Ruota e libreria | Conflitto su un tasto predefinito. Dopo l'assegnazione di un tasto libero nella copia, apertura della ruota, selezione, stop con clic destro e apertura del catalogo riusciti. |
+| Emote personalizzata | Un file JSON sintetico importato tramite la schermata della libreria ha portato il totale da 11 a 12. Identificativo rilevato sul client e sul server integrato. |
+| Riproduzione e arresto | Tre emote integrate e una importata, un avvio per richiesta su ciascun lato. Stop da client e da server verificati. Evento di attacco di Better Combat con spada rilevato e riproduzione successiva riuscita. |
+| Restrizione temporanea | Nessuna clip locale attiva subito dopo la richiesta, né ai tick 1, 2 e 5. Ricevuto lo stop e nessun evento di avvio server. Alla scadenza naturale, una nuova richiesta produce un solo avvio server. |
+| Memoria dell'adattatore | [VerifyLifetime](checks/legacy-api/README.md) su JDK 17, Serial GC e heap da 80 MiB. Dopo 512 cicli sono stati liberati tutti i 2.560 riferimenti deboli osservati, mantenendo vivi tracker e pacchetto. Il risultato è limitato agli oggetti esaminati. |
+
+Il test di riuso e quello di raggiungibilità non misurano il frame rate. Il conteggio degli eventi nella partita e quello degli invii nel test indipendente non costituiscono una misura globale del traffico di rete.
+
 ## Prossimi passi
 
-- Verificare che le viste storiche non trattengano clip dismesse dopo l'arresto.
-- Provare il JAR finale in partita, mantenendo separati i test indipendenti dalle prove che richiedono ambienti privati.
+- Verificare la riproduzione diretta da un programma 2.2.7 in Minecraft e l'integrazione opzionale di movimento.
+- Distinguere le prove con server dedicato di laboratorio dai risultati ottenuti sul profilo client con server integrato.
